@@ -1325,6 +1325,11 @@
       </div>
       <div class="t-md" id="phrase-day" style="line-height:1.55;color:var(--text-on-dark)">…</div>
       <div class="t-xs" style="color:rgba(237,232,255,.65);font-weight:600;letter-spacing:.05em;text-transform:uppercase">Проверено лабораторно</div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(237,232,255,.12)">
+        <div class="proto-rec-main" id="today-rec-main" style="color:var(--text-on-dark);margin-bottom:6px"></div>
+        <div class="breathing-steps" id="today-rec-steps" style="display:none"></div>
+        <div class="proto-rec-backup" id="today-rec-backup" style="color:rgba(237,232,255,.65)"></div>
+      </div>
     </div>
 
     <!-- ── 4 виджета ── -->
@@ -1988,9 +1993,11 @@
 
     // Обновляем данные при каждом переходе на экран
     if (name === 'habits') {
+      playSfx('tap');
       renderHabitList();
     }
     if (name === 'mood') {
+      playSfx('color');
       const d = loadTodayData();
       renderMoodScreen(d.mood || null, d.moodNote || '');
     }
@@ -1998,14 +2005,18 @@
       if (typeof syncHabitWidget === 'function') syncHabitWidget();
       const d = loadTodayData();
       renderMood(d.mood || null);
+      try { renderDayRec(); } catch(e) {}
     }
     if (name === 'metrics') {
+      playSfx('water');
       initMetrics();
     }
     if (name === 'astro') {
+      playSfx('astro');
       renderAstroForecast();
     }
     if (name === 'tests') {
+      playSfx('test');
       showTestView('list');
     }
     if (name === 'stats') {
@@ -2257,6 +2268,9 @@
 
     // Астро — в try чтобы не ломало остальное
     try { initAstro(); } catch(e) { console.error('initAstro', e); }
+
+    // Протокол дня на первом экране
+    try { renderDayRec(); } catch(e) { console.error('renderDayRec', e); }
   }
 
   document.addEventListener('DOMContentLoaded', init);
@@ -3024,6 +3038,7 @@
 
   // --- Еда ---
   function setFood(n) {
+    playSfx('tap');
     const { all, key, day } = getMetricDay();
     day.food = n; all[key] = day; saveMetrics(all);
     renderMetricFood(n);
@@ -3039,6 +3054,7 @@
   // --- Прогулка ---
   const WALK_GOAL = 60;
   function addWalk(delta) {
+    if (delta > 0) playSfx('tap');
     const { all, key, day } = getMetricDay();
     day.walk = Math.max(0, (day.walk||0) + delta);
     all[key] = day; saveMetrics(all);
@@ -3158,20 +3174,30 @@
 
   function renderDayRec() {
     const rec = buildDayRec();
-    document.getElementById('stats-rec-main').textContent = rec.main;
-    document.getElementById('stats-rec-backup').textContent = rec.backup;
-    const stepsEl = document.getElementById('stats-rec-steps');
-    if (rec.steps) {
-      stepsEl.style.display = '';
-      stepsEl.innerHTML = rec.steps.map(s =>
-        `<div class="breathing-step">
-          <div class="breathing-num">${s.n}</div>
-          <span>${s.t}</span>
-        </div>`
-      ).join('');
-    } else {
-      stepsEl.style.display = 'none';
-    }
+    const stepsHtml = rec.steps
+      ? rec.steps.map(s =>
+          `<div class="breathing-step">
+            <div class="breathing-num">${s.n}</div>
+            <span>${s.t}</span>
+          </div>`
+        ).join('')
+      : '';
+
+    // Первый экран
+    const todayMain    = document.getElementById('today-rec-main');
+    const todayBackup  = document.getElementById('today-rec-backup');
+    const todaySteps   = document.getElementById('today-rec-steps');
+    if (todayMain)   todayMain.textContent   = rec.main;
+    if (todayBackup) todayBackup.textContent = rec.backup;
+    if (todaySteps)  { todaySteps.style.display = rec.steps ? '' : 'none'; todaySteps.innerHTML = stepsHtml; }
+
+    // Экран статистики
+    const statsMain   = document.getElementById('stats-rec-main');
+    const statsBackup = document.getElementById('stats-rec-backup');
+    const statsSteps  = document.getElementById('stats-rec-steps');
+    if (statsMain)   statsMain.textContent   = rec.main;
+    if (statsBackup) statsBackup.textContent = rec.backup;
+    if (statsSteps)  { statsSteps.style.display = rec.steps ? '' : 'none'; statsSteps.innerHTML = stepsHtml; }
   }
 
   // ---- Заключение профессора ----
