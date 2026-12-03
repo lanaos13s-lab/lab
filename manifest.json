@@ -1,0 +1,24 @@
+{
+  "name": "Лаборатория Кое_Ктова",
+  "short_name": "Кое_Ктов",
+  "description": "Дневник самонаблюдения. Привычки, сон, вода, настроение.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#2D1F5E",
+  "theme_color": "#7C6FAA",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

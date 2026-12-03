@@ -1,0 +1,3666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Лаборатория Кое_Ктова</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-512.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="theme-color" content="#7C6FAA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Кое_Ктов">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg:          #7C6FAA;        /* насыщенный лавандовый фон — не белый */
+      --card-purple: #A88BEA;        /* лавандово-фиолетовый (карточки) */
+      --card-mint:   #6EE7A0;        /* мятный (карточки) */
+      --card-dark:   #1B1B2A;        /* чёрный (акцент) */
+      --amber:       #F5B947;        /* янтарный — кнопки, чипы, стрелки */
+      --text-base:   #1B1B2A;
+      --text-on-purple: #1B1B2A;
+      --text-on-mint:   #1B1B2A;
+      --text-on-dark:   #EDE8FF;
+      --muted:          rgba(27,27,42,.72);
+      --muted-purple:   rgba(27,27,42,.68);
+      --r-sm: 16px;
+      --r-lg: 24px;
+      --nav-h: 70px;
+    }
+
+    body {
+      font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-base);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ===== APP SHELL ===== */
+    #app {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-bottom: calc(var(--nav-h) + 12px);
+    }
+
+    /* ===== SCREENS ===== */
+    .screen {
+      display: none;
+      padding: 20px 16px 4px;
+      animation: fadeUp .25s ease;
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      border-radius: var(--r-lg);
+      padding: 20px;
+      margin-bottom: 10px;
+    }
+    .card-purple { background: var(--card-purple); color: var(--text-on-purple); }
+    .card-mint   { background: var(--card-mint);   color: var(--text-on-mint); }
+    .card-dark   { background: var(--card-dark);   color: var(--text-on-dark); }
+    /* алиасы — янтарного фона карточек нет, всё на мяте или лаванде */
+    .card-amber  { background: var(--card-mint);   color: var(--text-on-mint); }
+    .card-light  { background: var(--card-mint);   color: var(--text-on-mint); }
+    .card-white  { background: var(--card-mint);   color: var(--text-on-mint); }
+
+    /* muted на фиолетовом и мятном */
+    .card-purple .muted, .card-purple .muted-light, .card-purple .phrase-label,
+    .card-mint   .muted, .card-mint   .muted-light, .card-mint   .phrase-label
+      { color: rgba(27,27,42,.7); }
+
+    /* ===== TYPOGRAPHY ===== */
+    .t-xl  { font-size: 30px; font-weight: 900; line-height: 1.1; }
+    .t-lg  { font-size: 24px; font-weight: 800; line-height: 1.2; }
+    .t-md  { font-size: 17px; font-weight: 700; line-height: 1.3; }
+    .t-sm  { font-size: 13px; font-weight: 500; line-height: 1.5; }
+    .t-xs  { font-size: 11px; font-weight: 600; }
+    .muted       { color: var(--muted); }
+    .muted-light { color: var(--muted); }
+    .muted-purple { color: var(--muted-purple); }
+    .uppercase { text-transform: uppercase; letter-spacing: .08em; }
+
+    /* ===== ARROW-IN-CIRCLE (key design element) ===== */
+    .arrow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform .15s;
+    }
+    .arrow-btn:active { transform: scale(.9); }
+
+    /* янтарь — цвет ВСЕХ кнопок-стрелок */
+    .arrow-btn--lg  { width: 44px; height: 44px; background: var(--amber); }
+    .arrow-btn--md  { width: 36px; height: 36px; background: var(--amber); }
+    .arrow-btn--sm  { width: 28px; height: 28px; background: var(--amber); }
+    .arrow-btn--inv    { background: var(--amber); }
+    .arrow-btn--inv-lt { background: var(--amber); }
+    .arrow-btn--purple { background: var(--amber); }
+
+    .arrow-btn svg { pointer-events: none; }
+
+    /* SVG arrow icon — reused inline */
+    /* ===== SCREEN HEADER ===== */
+    .screen-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .date-chip {
+      background: var(--card-dark);
+      color: var(--text-on-dark);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+
+    /* ===== PROFESSOR BLOCK ===== */
+    .prof-row {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .prof-avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 20px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prof-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .speech-bubble {
+      flex: 1;
+      background: rgba(27,27,42,.28);
+      border: none;
+      border-radius: 16px 16px 16px 4px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.55;
+      color: #EDE8FF;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* ===== PHRASE OF DAY ===== */
+    .phrase-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .phrase-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+    }
+
+    /* ===== STATUS PILLS ===== */
+    .status-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-pill {
+      flex: 1;
+      background: var(--card-dark);
+      color: var(--text-on-dark);
+      border-radius: 14px;
+      font-weight: 700;
+      padding: 10px 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .s-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #BDB8CC;
+      flex-shrink: 0;
+      transition: background .3s;
+    }
+    .s-dot.ok   { background: var(--mint); }
+    .s-dot.warn { background: #FFCC44; }
+    .s-dot.bad  { background: #FF6B6B; }
+
+    /* ===== 2-COL QUICK GRID ===== */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .quick-card {
+      border-radius: var(--r-sm);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      min-height: 110px;
+      transition: opacity .15s;
+    }
+    .quick-card:active { opacity: .75; }
+
+    /* ===== ARROW LIST (bottom-right card style from ref) ===== */
+    .arrow-list { display: flex; flex-direction: column; gap: 0; }
+
+    .arrow-list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 11px 0;
+      transition: opacity .15s;
+    }
+    .arrow-list-item:active { opacity: .7; }
+
+    .item-divider {
+      height: 1px;
+      background: rgba(0,0,0,.08);
+    }
+    .card-dark .item-divider {
+      background: rgba(255,255,255,.1);
+    }
+    .card-purple .item-divider {
+      background: rgba(35,35,58,.15);
+    }
+
+    /* ===== PLACEHOLDER SCREENS ===== */
+    .ph-card {
+      text-align: center;
+      padding: 36px 20px 28px;
+    }
+    .ph-icon { font-size: 44px; margin-bottom: 14px; }
+
+    .protocol-badge {
+      display: inline-block;
+      background: var(--mint);
+      color: var(--text-light);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 10px;
+    }
+
+    /* ===== MOOD SCREEN ===== */
+    .mood-palette {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .mood-palette-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .mood-btn {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform .15s, border-color .15s, box-shadow .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mood-btn:active  { transform: scale(.88); }
+    .mood-btn.selected {
+      border-color: #fff;
+      box-shadow: 0 0 0 4px rgba(255,255,255,.3);
+      transform: scale(1.08);
+    }
+    .mood-color-name {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .04em;
+      color: rgba(237,232,255,.65);
+      text-align: center;
+      line-height: 1.3;
+    }
+    .mood-diagnosis {
+      border-radius: var(--r-lg);
+      padding: 18px 20px;
+      margin-bottom: 10px;
+      background: var(--card-dark);
+      display: none;
+    }
+    .mood-diagnosis.visible { display: block; }
+    .mood-diag-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .mood-diag-circle {
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    }
+    .mood-diag-text {
+      font-size: 14px; font-weight: 600;
+      color: var(--text-on-dark); line-height: 1.55;
+    }
+    .mood-note-wrap {
+      margin-top: 12px;
+      position: relative;
+    }
+    .mood-note {
+      width: 100%;
+      background: rgba(237,232,255,.1);
+      border: 1.5px solid rgba(237,232,255,.18);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px; font-weight: 500;
+      font-family: inherit;
+      color: var(--text-on-dark);
+      outline: none;
+      resize: none;
+      line-height: 1.5;
+    }
+    .mood-note::placeholder { color: rgba(237,232,255,.3); }
+    .mood-note:focus { border-color: rgba(237,232,255,.4); }
+    .mood-save-hint {
+      font-size: 11px; font-weight: 600;
+      color: rgba(237,232,255,.6);
+      text-align: right; margin-top: 6px;
+    }
+    .mood-diag-state {
+      font-size: 15px; font-weight: 700;
+      color: var(--text-on-dark);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .mood-diag-scale {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em;
+      color: rgba(237,232,255,.65);
+      margin-bottom: 10px;
+    }
+    .mood-diag-body {
+      font-size: 13px; font-weight: 500;
+      color: rgba(237,232,255,.78);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    .mood-diag-advice {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: rgba(237,232,255,.07);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px; font-weight: 600;
+      color: var(--text-on-dark);
+      line-height: 1.5;
+    }
+    .mood-diag-advice-icon {
+      font-size: 18px; flex-shrink: 0; margin-top: 1px;
+    }
+    .mood-change-btn {
+      background: rgba(237,232,255,.1);
+      border: none; border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 12px; font-weight: 700;
+      font-family: inherit;
+      color: rgba(237,232,255,.7);
+      cursor: pointer; margin-top: 12px; width: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mood-change-btn:active { opacity: .7; }
+
+    /* ===== STATS SCREEN ===== */
+    .period-switcher {
+      display: flex; gap: 6px; margin-bottom: 12px;
+    }
+    .period-btn {
+      flex: 1; border: none; border-radius: 11px;
+      padding: 10px 6px;
+      font-size: 13px; font-weight: 700;
+      font-family: inherit; cursor: pointer;
+      background: rgba(27,27,42,.14); color: var(--text-base);
+      transition: background .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .period-btn.active { background: var(--card-dark); color: var(--text-on-dark); }
+    .prof-conclusion {
+      border-radius: var(--r-lg); padding: 18px 20px;
+      margin-bottom: 10px; background: var(--card-dark);
+    }
+    .prof-conclusion-header {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .prof-conclusion-title {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em;
+      color: var(--amber);
+    }
+    .prof-conclusion-text {
+      font-size: 14px; font-weight: 500;
+      color: var(--text-on-dark); line-height: 1.65;
+    }
+    .proto-rec {
+      border-radius: var(--r-lg); padding: 16px 18px;
+      margin-bottom: 10px; background: var(--card-mint);
+    }
+    .proto-rec-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em;
+      opacity: .6; margin-bottom: 6px;
+    }
+    .proto-rec-main {
+      font-size: 15px; font-weight: 800; line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .proto-rec-backup {
+      font-size: 12px; font-weight: 600; opacity: .7; line-height: 1.5;
+    }
+    .breathing-steps {
+      margin-top: 8px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .breathing-step {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 600;
+    }
+    .breathing-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(27,27,42,.18); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800;
+    }
+    /* Статистика — блоки */
+    .stats-block { border-radius: var(--r-lg); padding: 18px; margin-bottom: 10px; }
+    .stats-block-title {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em;
+      opacity: .65; margin-bottom: 12px;
+    }
+    /* Mood bars */
+    .mood-bars { display: flex; flex-direction: column; gap: 7px; }
+    .mood-bar-row { display: flex; align-items: center; gap: 8px; }
+    .mood-bar-name { font-size: 12px; font-weight: 700; width: 76px; flex-shrink: 0; }
+    .mood-bar-track {
+      flex: 1; height: 10px; border-radius: 5px;
+      background: rgba(0,0,0,.1); overflow: hidden;
+    }
+    .card-dark .mood-bar-track { background: rgba(237,232,255,.1); }
+    .mood-bar-fill { height: 100%; border-radius: 5px; transition: width .4s; }
+    .mood-bar-cnt { font-size: 11px; font-weight: 700; opacity: .6; width: 20px; text-align: right; flex-shrink: 0; }
+    /* avg row */
+    .stats-avg-row { display: flex; gap: 8px; }
+    .stats-avg-pill {
+      flex: 1; border-radius: 14px; padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .stats-avg-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; opacity: .6; }
+    .stats-avg-val { font-size: 24px; font-weight: 900; line-height: 1; }
+    .stats-avg-unit { font-size: 11px; font-weight: 600; opacity: .6; }
+    /* habit streak table */
+    .habit-streak-table { display: flex; flex-direction: column; gap: 6px; }
+    .hst-row { display: flex; align-items: center; justify-content: space-between; }
+    .hst-name { font-size: 13px; font-weight: 600; flex: 1; }
+    .hst-val  { font-size: 13px; font-weight: 800; }
+    /* test trend — sparkline */
+    .test-trend { display: flex; gap: 4px; align-items: flex-end; height: 48px; }
+    .trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .trend-bar-bg { width: 100%; border-radius: 4px; background: rgba(237,232,255,.1); position: relative; overflow: hidden; }
+    .trend-bar-fill { border-radius: 4px; width: 100%; background: var(--amber); opacity: .8; }
+    .trend-label { font-size: 9px; font-weight: 700; opacity: .5; }
+    .trend-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ===== METRICS SCREEN ===== */
+    .metric-card {
+      border-radius: var(--r-lg);
+      padding: 18px 18px 14px;
+      margin-bottom: 10px;
+    }
+    .metric-header {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .metric-title {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em;
+      opacity: .65;
+    }
+    .metric-value-row {
+      display: flex; align-items: baseline; gap: 5px;
+      margin-bottom: 4px;
+    }
+    .metric-big {
+      font-size: 38px; font-weight: 900; line-height: 1;
+    }
+    .metric-unit {
+      font-size: 13px; font-weight: 700; opacity: .65;
+    }
+    .metric-comment {
+      font-size: 12px; font-weight: 600;
+      line-height: 1.5; opacity: .75;
+      margin-bottom: 10px; min-height: 18px;
+    }
+    .metric-bar-wrap {
+      height: 7px; border-radius: 4px;
+      background: rgba(0,0,0,.12);
+      overflow: hidden; margin-bottom: 12px;
+    }
+    .card-dark .metric-bar-wrap { background: rgba(237,232,255,.12); }
+    .metric-bar-fill {
+      height: 100%; border-radius: 4px;
+      background: var(--card-dark);
+      transition: width .4s ease;
+    }
+    .card-dark .metric-bar-fill { background: var(--amber); }
+    .card-mint  .metric-bar-fill { background: #1B1B2A; }
+    /* кнопки управления */
+    .metric-controls {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .m-btn {
+      border: none; border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 14px; font-weight: 800;
+      font-family: inherit; cursor: pointer;
+      background: rgba(0,0,0,.14); color: inherit;
+      transition: transform .1s, opacity .15s;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+    }
+    .card-dark .m-btn { background: rgba(237,232,255,.14); color: #EDE8FF; }
+    .m-btn:active { transform: scale(.93); }
+    .m-btn.active { background: var(--amber); color: var(--text-base); }
+    .m-btn--main {
+      background: var(--amber) !important;
+      color: var(--text-base) !important;
+      flex: 1;
+    }
+    /* мини-история (столбики) */
+    .week-chart {
+      display: flex; gap: 5px; align-items: flex-end;
+      height: 44px; margin-top: 10px;
+    }
+    .week-bar-wrap {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 3px;
+    }
+    .week-bar-bg {
+      width: 100%; border-radius: 4px;
+      background: rgba(0,0,0,.1);
+      position: relative; overflow: hidden;
+    }
+    .card-dark .week-bar-bg { background: rgba(237,232,255,.1); }
+    .week-bar-fill {
+      border-radius: 4px;
+      background: rgba(0,0,0,.3);
+      transition: height .4s ease;
+      width: 100%;
+    }
+    .card-dark .week-bar-fill { background: var(--amber); opacity: .7; }
+    .card-mint  .week-bar-fill { background: #1B1B2A; opacity: .4; }
+    .card-purple .week-bar-fill { background: #1B1B2A; opacity: .35; }
+    .week-bar-label {
+      font-size: 9px; font-weight: 700; opacity: .5;
+      text-align: center;
+    }
+    /* слайдер сна */
+    .metric-slider {
+      -webkit-appearance: none; width: 100%;
+      height: 7px; border-radius: 4px;
+      background: rgba(0,0,0,.14); outline: none;
+      cursor: pointer; margin-bottom: 8px;
+    }
+    .card-purple .metric-slider { background: rgba(27,27,42,.2); }
+    .metric-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--amber); cursor: pointer;
+    }
+    .metric-slider::-moz-range-thumb {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--amber); border: none; cursor: pointer;
+    }
+
+    /* ===== ASTRO SCREEN ===== */
+    .astro-disclaimer {
+      background: rgba(27,27,42,.18);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 11px; font-weight: 600;
+      color: rgba(27,27,42,.65);
+      text-align: center; letter-spacing: .03em;
+      margin-bottom: 10px;
+    }
+    .astro-sign-row {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .astro-sign-emoji {
+      font-size: 44px; line-height: 1; flex-shrink: 0;
+    }
+    .astro-sign-name {
+      font-size: 22px; font-weight: 900; line-height: 1.15;
+      color: var(--text-on-dark);
+    }
+    .astro-sign-sub {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em;
+      color: rgba(237,232,255,.65);
+      margin-top: 3px;
+    }
+    .astro-context-row {
+      display: flex; gap: 8px; margin-bottom: 10px;
+    }
+    .astro-ctx-pill {
+      flex: 1; border-radius: 14px;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .astro-ctx-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em;
+      opacity: .6;
+    }
+    .astro-ctx-value {
+      font-size: 14px; font-weight: 800; line-height: 1.2;
+    }
+    .astro-forecast-block {
+      display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .astro-block-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em;
+      color: var(--amber); margin-bottom: 6px;
+    }
+    .astro-block-text {
+      font-size: 14px; font-weight: 500;
+      line-height: 1.65; color: var(--text-on-dark);
+    }
+    .astro-planet-mod {
+      font-size: 12px; font-weight: 600;
+      color: rgba(237,232,255,.7);
+      margin-top: 8px; font-style: italic;
+    }
+    .astro-napast {
+      background: rgba(237,232,255,.07);
+      border-radius: 11px; padding: 11px 13px;
+      font-size: 13px; font-weight: 500;
+      color: rgba(237,232,255,.85); line-height: 1.55;
+      margin-bottom: 8px;
+    }
+    .astro-rec {
+      background: var(--amber);
+      border-radius: 11px; padding: 11px 13px;
+      font-size: 13px; font-weight: 700;
+      color: var(--text-base); line-height: 1.55;
+    }
+    .astro-setup-wrap {
+      padding: 10px 0;
+    }
+    .astro-dob-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1.4fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .astro-dob-select {
+      background: rgba(237,232,255,.14);
+      border: 2px solid rgba(237,232,255,.3);
+      border-radius: 14px;
+      padding: 16px 8px;
+      font-size: 18px; font-weight: 800;
+      font-family: inherit; color: #EDE8FF;
+      outline: none; width: 100%;
+      -webkit-appearance: none; appearance: none;
+      text-align: center;
+      cursor: pointer;
+    }
+    .astro-dob-select:focus { border-color: var(--amber); }
+    .astro-dob-select option { background: #1B1B2A; color: #EDE8FF; }
+    .astro-dob-label {
+      font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .06em;
+      color: rgba(237,232,255,.7);
+      text-align: center; margin-bottom: 7px;
+    }
+    .astro-submit-btn {
+      width: 100%; border: none; border-radius: 14px;
+      padding: 15px;
+      font-size: 15px; font-weight: 800;
+      font-family: inherit; cursor: pointer;
+      background: var(--amber); color: var(--text-base);
+      transition: opacity .15s, transform .12s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .astro-submit-btn:active { transform: scale(.97); }
+    .astro-change-dob {
+      background: none; border: none;
+      font-size: 12px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+      color: rgba(27,27,42,.6);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 6px 0; margin-top: 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ===== TESTS SCREEN ===== */
+    .disclaimer-bar {
+      background: rgba(27,27,42,.22);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 11px; font-weight: 600;
+      color: rgba(27,27,42,.52);
+      text-align: center;
+      letter-spacing: .03em;
+      margin-bottom: 10px;
+    }
+    .test-entry {
+      border-radius: var(--r-lg);
+      padding: 18px 20px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .test-entry:active { opacity: .8; }
+    .test-entry-top {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 10px;
+      margin-bottom: 8px;
+    }
+    .test-last-zone {
+      display: inline-flex; align-items: center; gap: 5px;
+      border-radius: 20px; padding: 4px 10px;
+      font-size: 11px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .zone-dot {
+      width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    }
+    /* Quiz */
+    .quiz-header-card {
+      border-radius: var(--r-lg);
+      padding: 16px 18px;
+      margin-bottom: 10px;
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
+    .quiz-cancel-btn {
+      background: rgba(237,232,255,.12);
+      border: none; border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 12px; font-weight: 700;
+      font-family: inherit; color: rgba(237,232,255,.7);
+      cursor: pointer; flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .quiz-cancel-btn:active { opacity: .7; }
+    .quiz-q {
+      border-radius: var(--r-lg);
+      padding: 16px 18px;
+      margin-bottom: 8px;
+      background: var(--card-dark);
+    }
+    .quiz-q-num {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em;
+      color: rgba(237,232,255,.65);
+      margin-bottom: 6px;
+    }
+    .quiz-q-theme {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .06em;
+      color: var(--amber); opacity: .7;
+      margin-bottom: 4px;
+    }
+    .quiz-q-text {
+      font-size: 14px; font-weight: 600;
+      color: var(--text-on-dark);
+      line-height: 1.5; margin-bottom: 12px;
+    }
+    .quiz-scale {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .quiz-scale-btn {
+      border: none; border-radius: 11px;
+      padding: 10px 4px;
+      font-size: 11px; font-weight: 700;
+      font-family: inherit;
+      background: rgba(237,232,255,.1);
+      color: rgba(237,232,255,.55);
+      cursor: pointer;
+      transition: background .12s, color .12s, transform .1s;
+      -webkit-tap-highlight-color: transparent;
+      text-align: center; line-height: 1.3;
+    }
+    .quiz-scale-btn:active { transform: scale(.93); }
+    .quiz-scale-btn.active {
+      background: var(--amber);
+      color: var(--text-base);
+    }
+    .quiz-submit-btn {
+      width: 100%; border: none; border-radius: 14px;
+      padding: 15px; margin: 4px 0 10px;
+      font-size: 15px; font-weight: 800;
+      font-family: inherit; cursor: pointer;
+      background: var(--amber); color: var(--text-base);
+      transition: opacity .15s, transform .12s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .quiz-submit-btn:disabled {
+      opacity: .35; cursor: default;
+    }
+    .quiz-submit-btn:not(:disabled):active { transform: scale(.97); }
+    /* Result */
+    .zone-result-card {
+      border-radius: var(--r-lg);
+      padding: 20px;
+      margin-bottom: 10px;
+    }
+    .zone-result-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .1em;
+      opacity: .6; margin-bottom: 6px;
+    }
+    .zone-result-title {
+      font-size: 20px; font-weight: 900;
+      line-height: 1.2; margin-bottom: 10px;
+    }
+    .zone-result-text {
+      font-size: 13px; font-weight: 500;
+      line-height: 1.6; opacity: .85; margin-bottom: 14px;
+    }
+    .zone-tips { display: flex; flex-direction: column; gap: 7px; }
+    .zone-tip {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: rgba(0,0,0,.12);
+      border-radius: 11px; padding: 10px 12px;
+      font-size: 13px; font-weight: 600; line-height: 1.5;
+    }
+    .zone-tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .zone-retake-btn {
+      width: 100%; border: none; border-radius: 14px;
+      padding: 13px; margin-top: 4px;
+      font-size: 13px; font-weight: 700;
+      font-family: inherit; cursor: pointer;
+      background: rgba(27,27,42,.18); color: var(--text-base);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-dark .zone-retake-btn {
+      background: rgba(237,232,255,.12); color: rgba(237,232,255,.8);
+    }
+    .zone-retake-btn:active { opacity: .7; }
+
+    /* ===== MOOD DIARY ===== */
+    .diary-entry {
+      display: flex;
+      gap: 12px;
+      padding: 11px 0;
+      align-items: flex-start;
+    }
+    .diary-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .diary-entry-body { flex: 1; min-width: 0; }
+    .diary-date {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em;
+      color: rgba(237,232,255,.65);
+      margin-bottom: 3px;
+    }
+    .diary-note {
+      font-size: 13px; font-weight: 600;
+      color: rgba(237,232,255,.92);
+      line-height: 1.5;
+    }
+
+    /* ===== MOOD COLOR DOTS PREVIEW (виджет на экране 1) ===== */
+    .mood-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding: 10px 0 6px;
+    }
+    .mood-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    /* ===== BOTTOM NAVIGATION ===== */
+    #bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: var(--nav-h);
+      background: var(--card-dark);
+      border-top: none;
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 4px 4px;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 8px 4px 4px;
+      border-radius: 14px;
+      border: none;
+      background: none;
+      color: rgba(237,232,255,.6);
+      font-family: inherit;
+      flex: 1;
+      transition: color .2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-btn.active { color: var(--amber); }
+    .nav-btn svg { width: 22px; height: 22px; }
+    .nav-btn span { font-size: 9px; font-weight: 700; white-space: nowrap; letter-spacing: .01em; }
+
+    /* ===== SEPARATORS ===== */
+    .gap { height: 10px; }
+
+    /* ===== WIDGET GRID 2×2 ===== */
+    .widget-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .widget {
+      border-radius: var(--r-lg);
+      padding: 18px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      min-height: 130px;
+      transition: opacity .15s;
+      position: relative;
+    }
+    .widget:active { opacity: .8; }
+
+    .widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .widget-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      opacity: .6;
+    }
+
+    .widget-value {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .widget-unit {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: .75;
+    }
+
+    .widget-sub {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: .75;
+      margin-top: auto;
+    }
+
+    /* прогресс-бар в виджете */
+    .widget-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(27,27,42,.18);
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .widget-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--card-dark);
+      transition: width .4s ease;
+    }
+    .card-dark .widget-bar        { background: rgba(237,232,255,.15); }
+    .card-dark .widget-bar-fill   { background: var(--amber); }
+
+    /* кружок настроения */
+    .mood-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(27,27,42,.2);
+      margin-top: 4px;
+      transition: background .3s;
+    }
+
+    /* кнопка-стрелка в виджете — правый верх */
+    .widget .arrow-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+    }
+
+    /* ===== PROFESSOR CARD ===== */
+    .prof-card {
+      border-radius: var(--r-lg);
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+
+    .prof-time-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      opacity: .6;
+      margin-bottom: 10px;
+    }
+
+    /* ===== PHRASE CARD ===== */
+    .phrase-card {
+      border-radius: var(--r-lg);
+      padding: 18px 20px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ===== TODAY WIDE CARD ===== */
+    .wide-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* ===== WATER BUTTONS ===== */
+    .water-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .w-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(27,27,42,.18);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-base);
+      transition: transform .12s;
+      flex-shrink: 0;
+    }
+    .w-btn:active { transform: scale(.85); }
+    .card-dark .w-btn {
+      background: rgba(237,232,255,.15);
+      color: var(--text-on-dark);
+    }
+
+    /* ===== SLEEP SLIDER ===== */
+    .sleep-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(27,27,42,.18);
+      outline: none;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+    .sleep-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--amber);
+      cursor: pointer;
+    }
+    .sleep-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: none;
+      cursor: pointer;
+    }
+    .card-dark .sleep-slider {
+      background: rgba(237,232,255,.15);
+    }
+
+    /* ===== HABITS SCREEN ===== */
+    .habit-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .habit-chip {
+      background: rgba(27,27,42,.18);
+      border: none;
+      border-radius: 20px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-on-purple);
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .habit-chip:active { background: rgba(27,27,42,.34); transform: scale(.94); }
+
+    .habit-text-input {
+      flex: 1;
+      background: rgba(27,27,42,.18);
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-on-purple);
+      outline: none;
+      min-width: 0;
+    }
+    .habit-text-input::placeholder { color: rgba(27,27,42,.4); }
+    .habit-text-input:focus { background: rgba(27,27,42,.27); }
+
+    .habit-card {
+      border-radius: var(--r-lg);
+      padding: 16px 18px;
+      margin-bottom: 10px;
+    }
+    .habit-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .habit-emoji-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .habit-emoji { font-size: 22px; line-height: 1; flex-shrink: 0; }
+    .habit-name  {
+      font-size: 15px; font-weight: 700;
+      color: var(--text-on-dark);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .habit-delete {
+      background: none; border: none; cursor: pointer;
+      padding: 6px; margin-left: 6px; border-radius: 50%;
+      flex-shrink: 0; display: flex;
+      align-items: center; justify-content: center;
+      opacity: .45; transition: opacity .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .habit-delete:active { opacity: 1; }
+    .habit-streak {
+      font-size: 11px; font-weight: 600;
+      color: rgba(237,232,255,.7);
+      text-transform: uppercase; letter-spacing: .07em;
+      margin-bottom: 10px;
+    }
+    .habit-mark-btn {
+      width: 100%;
+      background: var(--amber);
+      border: none; border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13px; font-weight: 700;
+      font-family: inherit; color: var(--text-base);
+      cursor: pointer; letter-spacing: .01em;
+      transition: transform .12s, opacity .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .habit-mark-btn:active { transform: scale(.97); opacity: .85; }
+    .habit-mark-btn.restart {
+      background: rgba(237,232,255,.14);
+      color: rgba(237,232,255,.85);
+    }
+    .habit-status-ok {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700; color: #6EE7A0;
+      margin-bottom: 4px;
+    }
+    .habit-broken {
+      font-size: 12px; font-weight: 600;
+      color: rgba(237,232,255,.72);
+      font-style: italic; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════════════════════════════════
+       ЭКРАН 1 — СЕГОДНЯ
+  ══════════════════════════════════════ -->
+  <section id="screen-today" class="screen active">
+
+    <!-- Шапка -->
+    <div class="screen-top">
+      <div>
+        <div class="t-xl">Лаборатория<br>Кое_Ктова</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button id="sfx-toggle" onclick="toggleSfx()" title="Звук вкл/выкл"
+          style="width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;
+                 background:var(--card-dark);display:flex;align-items:center;justify-content:center;
+                 flex-shrink:0;-webkit-tap-highlight-color:transparent;transition:opacity .15s;">
+          <!-- иконка меняется из JS -->
+        </button>
+        <div class="date-chip" id="date-today">—</div>
+      </div>
+    </div>
+    <!-- тост профессора про звук -->
+    <div id="sfx-toast" style="display:none;background:var(--card-dark);color:var(--text-on-dark);
+         border-radius:var(--r-sm);padding:10px 14px;font-size:12px;font-weight:600;
+         line-height:1.5;margin-bottom:10px;animation:fadeUp .25s ease;"></div>
+
+    <!-- ── Профессор ── -->
+    <div class="prof-card card-purple">
+      <div class="prof-time-label" id="prof-time-label">Утренний приём</div>
+      <div class="prof-row">
+        <div class="prof-avatar">
+          <img src="sinonim (1).jpg" alt="Профессор Кое_Ктов"
+               onerror="this.style.display='none'; this.parentElement.innerHTML=profSvg();">
+        </div>
+        <div class="speech-bubble" id="prof-greeting">…</div>
+      </div>
+    </div>
+
+    <!-- ── Фраза дня ── -->
+    <div class="phrase-card card-dark">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="t-xs uppercase" style="color:var(--amber);letter-spacing:.1em;font-weight:700">Протокол дня</span>
+        <button class="arrow-btn arrow-btn--sm" onclick="refreshPhrase()" title="Другая фраза" style="position:static">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="#1B1B2A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="t-md" id="phrase-day" style="line-height:1.55;color:var(--text-on-dark)">…</div>
+      <div class="t-xs" style="color:rgba(237,232,255,.65);font-weight:600;letter-spacing:.05em;text-transform:uppercase">Проверено лабораторно</div>
+    </div>
+
+    <!-- ── 4 виджета ── -->
+    <div class="widget-grid">
+
+      <!-- Вода -->
+      <div class="widget card-mint" onclick="switchTab('metrics')">
+        <button class="arrow-btn arrow-btn--sm" onclick="event.stopPropagation();switchTab('metrics')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="#1B1B2A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="widget-label">Вода</div>
+        <div style="display:flex;align-items:baseline;gap:4px">
+          <div class="widget-value" id="w-water">0</div>
+          <div class="widget-unit">/ 8 ст</div>
+        </div>
+        <div class="water-controls" onclick="event.stopPropagation()">
+          <button class="w-btn" onclick="changeWater(-1)">−</button>
+          <button class="w-btn" onclick="changeWater(1)">+</button>
+        </div>
+        <div class="widget-bar"><div class="widget-bar-fill" id="bar-water" style="width:0%"></div></div>
+      </div>
+
+      <!-- Сон -->
+      <div class="widget card-purple" onclick="switchTab('metrics')">
+        <button class="arrow-btn arrow-btn--sm" onclick="event.stopPropagation();switchTab('metrics')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="#1B1B2A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="widget-label">Сон</div>
+        <div style="display:flex;align-items:baseline;gap:4px">
+          <div class="widget-value" id="w-sleep">—</div>
+          <div class="widget-unit">ч</div>
+        </div>
+        <input type="range" min="0" max="12" step="0.5" value="0"
+               class="sleep-slider" id="slider-sleep"
+               oninput="changeSleep(this.value)"
+               onclick="event.stopPropagation()">
+        <div class="widget-sub" id="sub-sleep">не указано</div>
+      </div>
+
+      <!-- Настроение -->
+      <div class="widget card-dark" onclick="switchTab('mood')">
+        <button class="arrow-btn arrow-btn--sm" onclick="event.stopPropagation();switchTab('mood')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="#1B1B2A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="widget-label" style="color:rgba(237,232,255,.6)">Настроение</div>
+        <div class="mood-circle" id="mood-circle" style="background:rgba(237,232,255,.1)"></div>
+        <div class="widget-sub" id="mood-label-today">не выбрано</div>
+      </div>
+
+      <!-- Привычки -->
+      <div class="widget card-purple" onclick="switchTab('habits')">
+        <button class="arrow-btn arrow-btn--sm" onclick="event.stopPropagation();switchTab('habits')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="#1B1B2A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="widget-label">Привычки</div>
+        <div style="display:flex;align-items:baseline;gap:4px">
+          <div class="widget-value" id="w-habits">0</div>
+          <div class="widget-unit" id="w-habits-total">/ 0</div>
+        </div>
+        <div class="widget-sub">отмечено сегодня</div>
+      </div>
+
+    </div>
+
+    <!-- ── Быстрый доступ: Тесты / Астро / Статистика ── -->
+    <div class="card card-dark">
+      <div class="arrow-list">
+        <div class="arrow-list-item" onclick="switchTab('tests')">
+          <button class="arrow-btn arrow-btn--sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="#1B1B2A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span>Тесты самочувствия</span>
+        </div>
+        <div class="item-divider"></div>
+        <div class="arrow-list-item" onclick="switchTab('astro')">
+          <button class="arrow-btn arrow-btn--sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="#1B1B2A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span>Астропрогноз дня</span>
+        </div>
+        <div class="item-divider"></div>
+        <div class="arrow-list-item" onclick="switchTab('stats')">
+          <button class="arrow-btn arrow-btn--sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="#1B1B2A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span>Статистика</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════
+       ЭКРАН 2 — ПРИВЫЧКИ
+  ══════════════════════════════════════ -->
+  <section id="screen-habits" class="screen">
+    <div class="screen-top">
+      <div>
+        <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.1em;font-weight:700;margin-bottom:4px">Протокол воздержания</div>
+        <div class="t-lg">Привычки</div>
+      </div>
+      <div class="date-chip" id="date-habits">—</div>
+    </div>
+
+    <!-- Добавить привычку -->
+    <div class="card card-purple" style="margin-bottom:10px">
+      <div class="t-xs uppercase muted-purple" style="margin-bottom:10px;letter-spacing:.08em;font-weight:700">Добавить напасть</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input id="habit-input" class="habit-text-input" placeholder="Своё название…" maxlength="32"
+               onkeydown="if(event.key==='Enter')addHabitFromInput()">
+        <button class="arrow-btn arrow-btn--lg" onclick="addHabitFromInput()" title="Добавить">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 5v14M5 12h14" stroke="#1B1B2A" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="habit-presets" id="habit-presets">
+        <button class="habit-chip" onclick="addHabitPreset(this,'🚬','Сигареты')">🚬 Сигареты</button>
+        <button class="habit-chip" onclick="addHabitPreset(this,'🍬','Сахар')">🍬 Сахар</button>
+        <button class="habit-chip" onclick="addHabitPreset(this,'📱','Скроллинг до ночи')">📱 Скроллинг до ночи</button>
+        <button class="habit-chip" onclick="addHabitPreset(this,'💬','Споры в интернете')">💬 Споры</button>
+        <button class="habit-chip" onclick="addHabitPreset(this,'🍺','Алкоголь')">🍺 Алкоголь</button>
+        <button class="habit-chip" onclick="addHabitPreset(this,'🍟','Фастфуд')">🍟 Фастфуд</button>
+        <button class="habit-chip" onclick="addHabitPreset(this,'☕','Лишний кофе')">☕ Лишний кофе</button>
+        <button class="habit-chip" onclick="addHabitPreset(this,'😤','Агрессия')">😤 Агрессия</button>
+      </div>
+    </div>
+
+    <!-- Список привычек -->
+    <div id="habit-list"></div>
+
+    <!-- Пустое состояние -->
+    <div id="habit-empty" class="card card-dark" style="text-align:center;padding:32px 20px;display:none">
+      <div style="font-size:36px;margin-bottom:12px">📋</div>
+      <div class="t-sm" style="color:rgba(237,232,255,.65);line-height:1.6">
+        Добавьте свою первую напасть —<br>лаборатория возьмёт её на учёт.
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════
+       ЭКРАН 3 — ПОКАЗАТЕЛИ
+  ══════════════════════════════════════ -->
+  <section id="screen-metrics" class="screen">
+    <div class="screen-top">
+      <div>
+        <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.1em;font-weight:700;margin-bottom:4px">Лабораторный журнал</div>
+        <div class="t-lg">Показатели</div>
+      </div>
+      <div class="date-chip" id="date-metrics">—</div>
+    </div>
+
+    <!-- ВОДА -->
+    <div class="metric-card card-mint">
+      <div class="metric-header">
+        <span class="metric-title">💧 Вода</span>
+        <span class="metric-title" id="m-water-pct">0%</span>
+      </div>
+      <div class="metric-value-row">
+        <span class="metric-big" id="m-water-val">0</span>
+        <span class="metric-unit">мл</span>
+        <span class="metric-unit" style="opacity:.4">/ 2000</span>
+      </div>
+      <div class="metric-comment" id="m-water-cmt">—</div>
+      <div class="metric-bar-wrap">
+        <div class="metric-bar-fill" id="m-water-bar" style="width:0%"></div>
+      </div>
+      <div class="metric-controls">
+        <button class="m-btn m-btn--main" onclick="addWater(250)">+ стакан (250 мл)</button>
+        <button class="m-btn" onclick="addWater(-250)">−</button>
+      </div>
+      <div class="week-chart" id="m-water-week"></div>
+    </div>
+
+    <!-- СОН -->
+    <div class="metric-card card-purple">
+      <div class="metric-header">
+        <span class="metric-title">🌙 Сон</span>
+      </div>
+      <div class="metric-value-row">
+        <span class="metric-big" id="m-sleep-val">—</span>
+        <span class="metric-unit">ч</span>
+      </div>
+      <div class="metric-comment" id="m-sleep-cmt">не указано</div>
+      <input type="range" min="0" max="12" step="0.5" value="0"
+             class="metric-slider" id="m-sleep-slider"
+             oninput="setMetricSleep(this.value)">
+      <div class="metric-controls" style="margin-top:4px">
+        <button class="m-btn" onclick="setMetricSleep(5)">5 ч</button>
+        <button class="m-btn" onclick="setMetricSleep(6)">6 ч</button>
+        <button class="m-btn" onclick="setMetricSleep(7)">7 ч</button>
+        <button class="m-btn" onclick="setMetricSleep(8)">8 ч</button>
+        <button class="m-btn" onclick="setMetricSleep(9)">9 ч</button>
+      </div>
+    </div>
+
+    <!-- ЕДА -->
+    <div class="metric-card card-dark">
+      <div class="metric-header">
+        <span class="metric-title" style="color:rgba(237,232,255,.65)">🍽 Приёмы пищи</span>
+      </div>
+      <div class="metric-value-row">
+        <span class="metric-big" id="m-food-val" style="color:var(--text-on-dark)">0</span>
+        <span class="metric-unit" style="color:rgba(237,232,255,.65)">раз</span>
+      </div>
+      <div class="metric-comment" style="color:rgba(237,232,255,.75)" id="m-food-cmt">—</div>
+      <div class="metric-controls">
+        <button class="m-btn" onclick="setFood(1)">1</button>
+        <button class="m-btn" onclick="setFood(2)">2</button>
+        <button class="m-btn" onclick="setFood(3)">3</button>
+        <button class="m-btn" onclick="setFood(4)">4</button>
+        <button class="m-btn" onclick="setFood(5)">5</button>
+      </div>
+    </div>
+
+    <!-- ПРОГУЛКА -->
+    <div class="metric-card card-purple">
+      <div class="metric-header">
+        <span class="metric-title">🚶 Прогулка</span>
+        <span class="metric-title" id="m-walk-pct">0%</span>
+      </div>
+      <div class="metric-value-row">
+        <span class="metric-big" id="m-walk-val">0</span>
+        <span class="metric-unit">мин</span>
+        <span class="metric-unit" style="opacity:.4">/ 60</span>
+      </div>
+      <div class="metric-comment" id="m-walk-cmt">—</div>
+      <div class="metric-bar-wrap">
+        <div class="metric-bar-fill" id="m-walk-bar" style="width:0%"></div>
+      </div>
+      <div class="metric-controls">
+        <button class="m-btn m-btn--main" onclick="addWalk(10)">+ 10 мин</button>
+        <button class="m-btn" onclick="addWalk(30)">+ 30 мин</button>
+        <button class="m-btn" onclick="addWalk(-10)">−</button>
+      </div>
+      <div class="week-chart" id="m-walk-week"></div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════
+       ЭКРАН 4 — НАСТРОЕНИЕ
+  ══════════════════════════════════════ -->
+  <section id="screen-mood" class="screen">
+    <div class="screen-top">
+      <div>
+        <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.1em;font-weight:700;margin-bottom:4px">Прогноз по цвету</div>
+        <div class="t-lg">Настроение</div>
+      </div>
+      <div class="date-chip" id="date-mood">—</div>
+    </div>
+
+    <!-- Палитра -->
+    <div class="card card-dark" style="margin-bottom:10px">
+      <div class="t-xs uppercase" style="color:rgba(237,232,255,.5);margin-bottom:14px;letter-spacing:.08em;font-weight:700">Выберите цвет дня</div>
+      <div class="mood-palette" id="mood-palette">
+        <div class="mood-palette-item">
+          <button class="mood-btn" data-key="purple" style="background:#A88BEA" onclick="selectMood('purple')"></button>
+          <span class="mood-color-name">Фиолетовый</span>
+        </div>
+        <div class="mood-palette-item">
+          <button class="mood-btn" data-key="mint" style="background:#6EE7A0" onclick="selectMood('mint')"></button>
+          <span class="mood-color-name">Мятный</span>
+        </div>
+        <div class="mood-palette-item">
+          <button class="mood-btn" data-key="red" style="background:#FF6B6B" onclick="selectMood('red')"></button>
+          <span class="mood-color-name">Красный</span>
+        </div>
+        <div class="mood-palette-item">
+          <button class="mood-btn" data-key="blue" style="background:#6B9FFF" onclick="selectMood('blue')"></button>
+          <span class="mood-color-name">Синий</span>
+        </div>
+        <div class="mood-palette-item">
+          <button class="mood-btn" data-key="yellow" style="background:#FFD166" onclick="selectMood('yellow')"></button>
+          <span class="mood-color-name">Жёлтый</span>
+        </div>
+        <div class="mood-palette-item">
+          <button class="mood-btn" data-key="gray" style="background:#9898B8" onclick="selectMood('gray')"></button>
+          <span class="mood-color-name">Серый</span>
+        </div>
+        <div class="mood-palette-item">
+          <button class="mood-btn" data-key="pink" style="background:#FFB3C6" onclick="selectMood('pink')"></button>
+          <span class="mood-color-name">Розовый</span>
+        </div>
+        <div class="mood-palette-item">
+          <button class="mood-btn" data-key="black" style="background:#2D2D4E" onclick="selectMood('black')"></button>
+          <span class="mood-color-name">Чёрный</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Прогноз профессора — появляется после выбора -->
+    <div class="mood-diagnosis" id="mood-diagnosis">
+      <div class="mood-diag-header">
+        <div class="mood-diag-circle" id="mood-diag-circle"></div>
+        <div>
+          <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.08em;font-weight:700;margin-bottom:4px">Прогноз профессора</div>
+          <div class="mood-diag-text" id="mood-diag-text">…</div>
+        </div>
+      </div>
+      <div class="mood-note-wrap">
+        <textarea class="mood-note" id="mood-note" rows="2"
+          placeholder="Что случилось сегодня… (необязательно)"
+          oninput="saveMoodNote(this.value)" maxlength="200"></textarea>
+        <div class="mood-save-hint" id="mood-save-hint"></div>
+      </div>
+      <button class="mood-change-btn" onclick="clearMoodSelection()">Выбрать другой цвет</button>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════
+       ЭКРАН 5 — ТЕСТЫ
+  ══════════════════════════════════════ -->
+  <section id="screen-tests" class="screen">
+
+    <!-- Список тестов (показывается по умолчанию) -->
+    <div id="tests-list-view">
+      <div class="screen-top">
+        <div>
+          <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.1em;font-weight:700;margin-bottom:4px">Шкалы самонаблюдения</div>
+          <div class="t-lg">Тесты</div>
+        </div>
+        <div class="date-chip" id="date-tests">—</div>
+      </div>
+
+      <div class="disclaimer-bar">Шкалы самонаблюдения — не медицинская диагностика</div>
+
+      <button type="button" id="test-entry-energy" class="test-entry card-purple card" style="width:100%;text-align:left;border:none;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+        <div class="test-entry-top">
+          <div>
+            <div class="t-xs uppercase muted-purple" style="margin-bottom:4px">Тест 1</div>
+            <div class="t-md">Уровень энергии</div>
+          </div>
+          <div id="test-energy-badge"></div>
+        </div>
+        <div class="t-sm muted-purple" style="line-height:1.5">Сонливость, интерес, концентрация, прокрастинация</div>
+        <div class="t-xs muted-purple" style="margin-top:8px">10 вопросов · шкала 0–3</div>
+      </button>
+
+      <button type="button" id="test-entry-mood_bg" class="test-entry card-dark card" style="width:100%;text-align:left;border:none;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+        <div class="test-entry-top">
+          <div>
+            <div class="t-xs uppercase" style="color:rgba(237,232,255,.65);margin-bottom:4px">Тест 2</div>
+            <div class="t-md" style="color:var(--text-on-dark)">Внутренний фон</div>
+          </div>
+          <div id="test-mood_bg-badge"></div>
+        </div>
+        <div class="t-sm" style="color:rgba(237,232,255,.8);line-height:1.5">Напряжение, раздражительность, тревожные мысли</div>
+        <div class="t-xs" style="color:rgba(237,232,255,.65);margin-top:8px">10 вопросов · шкала 0–3</div>
+      </button>
+    </div>
+
+    <!-- Quiz view (скрыт пока не запущен) -->
+    <div id="tests-quiz-view" style="display:none">
+      <div class="quiz-header-card card-dark" id="quiz-header">
+        <div>
+          <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.08em;font-weight:700;margin-bottom:2px" id="quiz-title-label">Тест</div>
+          <div class="t-sm" style="color:rgba(237,232,255,.7)" id="quiz-progress-label">Вопрос 1 из 10</div>
+        </div>
+        <button class="quiz-cancel-btn" onclick="cancelTest()">Отмена</button>
+      </div>
+      <div id="quiz-questions"></div>
+      <button class="quiz-submit-btn" id="quiz-submit" onclick="submitTest()" disabled>
+        Получить результат
+      </button>
+      <div class="disclaimer-bar">Шкалы самонаблюдения — не медицинская диагностика</div>
+    </div>
+
+    <!-- Result view (скрыт) -->
+    <div id="tests-result-view" style="display:none">
+      <div class="screen-top" style="margin-bottom:10px">
+        <div class="t-lg" id="result-title-label">Результат</div>
+        <button class="quiz-cancel-btn" style="background:rgba(27,27,42,.18);color:var(--text-base)" onclick="closeResult()">← Тесты</button>
+      </div>
+      <div id="result-card"></div>
+      <div class="disclaimer-bar">Шкалы самонаблюдения — не медицинская диагностика</div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════
+       ЭКРАН 6 — АСТРО
+  ══════════════════════════════════════ -->
+  <section id="screen-astro" class="screen">
+
+    <!-- Вид: ввод даты рождения -->
+    <div id="astro-setup-view">
+      <div class="screen-top">
+        <div>
+          <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.1em;font-weight:700;margin-bottom:4px">Астро-приём</div>
+          <div class="t-lg">Звёздный журнал</div>
+        </div>
+        <div class="date-chip" id="date-astro">—</div>
+      </div>
+      <div class="astro-disclaimer">Астроблок — вдохновение на день, не инструкция и не наука</div>
+      <div class="card card-dark">
+        <div style="font-size:36px;margin-bottom:12px">🔭</div>
+        <div class="t-md" style="color:var(--text-on-dark);margin-bottom:8px">Звёзды вещают уклончиво.<br>Я перевожу.</div>
+        <div class="t-sm" style="color:rgba(237,232,255,.7);line-height:1.6;margin-bottom:18px">
+          Введите дату рождения — лаборатория вычислит знак зодиака, фазу Луны и планетарный день. Прогноз пересчитывается каждое утро.
+        </div>
+        <div class="astro-setup-wrap">
+          <div class="t-xs uppercase" style="color:rgba(237,232,255,.65);letter-spacing:.08em;font-weight:700;margin-bottom:12px">Дата рождения</div>
+          <div class="astro-dob-row">
+            <div>
+              <div class="astro-dob-label">День</div>
+              <select id="astro-sel-day" class="astro-dob-select"></select>
+            </div>
+            <div>
+              <div class="astro-dob-label">Месяц</div>
+              <select id="astro-sel-month" class="astro-dob-select"></select>
+            </div>
+            <div>
+              <div class="astro-dob-label">Год</div>
+              <select id="astro-sel-year" class="astro-dob-select"></select>
+            </div>
+          </div>
+          <button class="astro-submit-btn" onclick="saveAstroDob()">Открыть прогноз →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Вид: прогноз (после ввода даты) -->
+    <div id="astro-forecast-view" style="display:none">
+      <div class="screen-top">
+        <div>
+          <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.1em;font-weight:700;margin-bottom:4px">Астро-приём</div>
+          <div class="t-lg">Звёздный журнал</div>
+        </div>
+        <div class="date-chip" id="date-astro2">—</div>
+      </div>
+      <div class="astro-disclaimer">Астроблок — вдохновение на день, не инструкция и не наука</div>
+
+      <!-- Знак + контекст -->
+      <div class="card card-dark" style="margin-bottom:10px">
+        <div class="astro-sign-row" style="margin-bottom:14px">
+          <div class="astro-sign-emoji" id="astro-sign-emoji">♈</div>
+          <div>
+            <div class="astro-sign-name" id="astro-sign-name">—</div>
+            <div class="astro-sign-sub" id="astro-sign-dates">—</div>
+          </div>
+        </div>
+        <div class="astro-context-row">
+          <div class="astro-ctx-pill card-purple">
+            <div class="astro-ctx-label">Фаза Луны</div>
+            <div class="astro-ctx-value" id="astro-moon-phase">—</div>
+          </div>
+          <div class="astro-ctx-pill card-mint">
+            <div class="astro-ctx-label">День планеты</div>
+            <div class="astro-ctx-value" id="astro-planet-day">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Прогнозные блоки -->
+      <div class="card card-dark astro-forecast-block">
+        <div class="astro-block-label">Общий прогноз</div>
+        <div class="astro-block-text" id="astro-general">…</div>
+        <div class="astro-planet-mod" id="astro-planet-mod">…</div>
+      </div>
+
+      <div class="card card-dark" style="margin-bottom:10px">
+        <div class="astro-block-label">Напасть дня</div>
+        <div class="astro-napast" id="astro-napast">…</div>
+        <div class="astro-block-label" style="margin-top:4px">Рекомендация</div>
+        <div class="astro-rec" id="astro-rec">…</div>
+      </div>
+
+      <div class="card card-purple" style="text-align:center;padding:14px 20px 10px">
+        <div class="t-xs" style="color:rgba(27,27,42,.6);line-height:1.6;margin-bottom:6px">Развлекательная астрология. Звёзды не несут ответственности.</div>
+        <button class="astro-change-dob" onclick="resetAstroDob()">Изменить дату рождения</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════
+       ЭКРАН 7 — СТАТИСТИКА
+  ══════════════════════════════════════ -->
+  <section id="screen-stats" class="screen">
+    <div class="screen-top">
+      <div>
+        <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.1em;font-weight:700;margin-bottom:4px">Лабораторный отчёт</div>
+        <div class="t-lg">Статистика</div>
+      </div>
+      <div class="date-chip" id="date-stats">—</div>
+    </div>
+
+    <!-- Протокол дня: рекомендация -->
+    <div class="proto-rec" id="stats-proto-rec">
+      <div class="proto-rec-label">Протокол дня</div>
+      <div class="proto-rec-main" id="stats-rec-main">…</div>
+      <div class="breathing-steps" id="stats-rec-steps" style="display:none"></div>
+      <div class="proto-rec-backup" id="stats-rec-backup"></div>
+    </div>
+
+    <!-- Заключение профессора -->
+    <div class="prof-conclusion" id="stats-conclusion">
+      <div class="prof-conclusion-header">
+        <div class="prof-conclusion-title">Заключение профессора</div>
+      </div>
+      <div class="prof-conclusion-text" id="stats-conclusion-text">…</div>
+    </div>
+
+    <!-- Переключатель периода -->
+    <div class="period-switcher">
+      <button class="period-btn active" id="period-week"  onclick="setStatsPeriod('week')">Неделя</button>
+      <button class="period-btn"        id="period-month" onclick="setStatsPeriod('month')">Месяц</button>
+    </div>
+
+    <!-- Настроения по цветам -->
+    <div class="stats-block card-dark">
+      <div class="stats-block-title" style="color:rgba(237,232,255,.65)">🎨 Настроения по цветам</div>
+      <div class="mood-bars" id="stats-mood-bars"></div>
+    </div>
+
+    <!-- Средние показатели -->
+    <div class="stats-avg-row" style="margin-bottom:10px">
+      <div class="stats-avg-pill card-mint">
+        <div class="stats-avg-label">Сон (ср.)</div>
+        <div class="stats-avg-val" id="stats-avg-sleep">—</div>
+        <div class="stats-avg-unit">часов</div>
+      </div>
+      <div class="stats-avg-pill card-purple">
+        <div class="stats-avg-label">Вода (ср.)</div>
+        <div class="stats-avg-val" id="stats-avg-water">—</div>
+        <div class="stats-avg-unit">мл/день</div>
+      </div>
+    </div>
+
+    <!-- Привычки: лучшие серии -->
+    <div class="stats-block card-purple" id="stats-habits-block">
+      <div class="stats-block-title">🏆 Привычки — чистые дни</div>
+      <div class="habit-streak-table" id="stats-habits-table"></div>
+    </div>
+
+    <!-- Динамика тестов -->
+    <div class="stats-block card-dark" id="stats-tests-block">
+      <div class="stats-block-title" style="color:rgba(237,232,255,.65)">📈 Динамика тестов</div>
+      <div style="margin-bottom:8px">
+        <div class="t-xs" style="color:rgba(237,232,255,.55);margin-bottom:6px">Энергия</div>
+        <div class="test-trend" id="stats-trend-energy"></div>
+      </div>
+      <div>
+        <div class="t-xs" style="color:rgba(237,232,255,.55);margin-bottom:6px">Внутренний фон</div>
+        <div class="test-trend" id="stats-trend-mood_bg"></div>
+      </div>
+    </div>
+
+    <!-- Дневник настроения -->
+    <div class="card card-dark" id="mood-diary-card" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.08em;font-weight:700">Дневник настроения</div>
+        <span class="t-xs" style="color:rgba(237,232,255,.65);font-weight:600">события по цветам</span>
+      </div>
+      <div id="mood-diary-list"></div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════
+       НИЖНЯЯ НАВИГАЦИЯ
+  ══════════════════════════════════════ -->
+  <nav id="bottom-nav">
+
+    <button class="nav-btn active" id="tab-today" onclick="switchTab('today')">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="9 22 9 12 15 12 15 22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Сегодня</span>
+    </button>
+
+    <button class="nav-btn" id="tab-habits" onclick="switchTab('habits')">
+      <svg viewBox="0 0 24 24" fill="none">
+        <polyline points="9 11 12 14 22 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Привычки</span>
+    </button>
+
+    <button class="nav-btn" id="tab-metrics" onclick="switchTab('metrics')">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Показ.</span>
+    </button>
+
+    <button class="nav-btn" id="tab-mood" onclick="switchTab('mood')">
+      <svg viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+        <path d="M8 14s1.5 2 4 2 4-2 4-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="9" y1="9" x2="9.01" y2="9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <line x1="15" y1="9" x2="15.01" y2="9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <span>Настр.</span>
+    </button>
+
+    <button class="nav-btn" id="tab-tests" onclick="switchTab('tests')">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="9" y="3" width="6" height="4" rx="1" stroke="currentColor" stroke-width="2"/>
+        <line x1="9" y1="12" x2="15" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <line x1="9" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Тесты</span>
+    </button>
+
+    <button class="nav-btn" id="tab-astro" onclick="switchTab('astro')">
+      <svg viewBox="0 0 24 24" fill="none">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Астро</span>
+    </button>
+
+    <button class="nav-btn" id="tab-stats" onclick="switchTab('stats')">
+      <svg viewBox="0 0 24 24" fill="none">
+        <line x1="18" y1="20" x2="18" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="20" x2="12" y2="4"  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <line x1="6"  y1="20" x2="6"  y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Стат.</span>
+    </button>
+
+  </nav>
+</div>
+
+<!-- Банк фраз профессора -->
+<script src="phrases.js"></script>
+
+<script>
+  /* ===================================================
+     НАВИГАЦИЯ
+  =================================================== */
+  const TABS = ['today','habits','metrics','mood','tests','astro','stats'];
+
+  function switchTab(name) {
+    TABS.forEach(t => {
+      document.getElementById('screen-' + t).classList.remove('active');
+      document.getElementById('tab-' + t).classList.remove('active');
+    });
+    document.getElementById('screen-' + name).classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Обновляем данные при каждом переходе на экран
+    if (name === 'habits') {
+      renderHabitList();
+    }
+    if (name === 'mood') {
+      const d = loadTodayData();
+      renderMoodScreen(d.mood || null, d.moodNote || '');
+    }
+    if (name === 'today') {
+      if (typeof syncHabitWidget === 'function') syncHabitWidget();
+      const d = loadTodayData();
+      renderMood(d.mood || null);
+    }
+    if (name === 'metrics') {
+      initMetrics();
+    }
+    if (name === 'astro') {
+      renderAstroForecast();
+    }
+    if (name === 'tests') {
+      showTestView('list');
+    }
+    if (name === 'stats') {
+      playSfx('protocol');
+      if (typeof renderStats === 'function') renderStats();
+    }
+  }
+
+  /* ===================================================
+     ДАТА
+  =================================================== */
+  function todayKey() {
+    const d = new Date();
+    return 'day_' +
+      d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+  }
+
+  function formatDate(d) {
+    const days   = ['вс','пн','вт','ср','чт','пт','сб'];
+    const months = ['янв','фев','мар','апр','май','июн',
+                    'июл','авг','сен','окт','ноя','дек'];
+    return days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()];
+  }
+
+  /* ===================================================
+     ФРАЗА ДНЯ
+  =================================================== */
+  function refreshPhrase() {
+    document.getElementById('phrase-day').textContent = pickPhrase('phrase_of_day');
+  }
+
+  /* ===================================================
+     localStorage — ключ и CRUD
+  =================================================== */
+  function loadTodayData() {
+    const raw = localStorage.getItem(todayKey());
+    if (!raw) return {};
+    try { return JSON.parse(raw); } catch { return {}; }
+  }
+
+  function saveTodayData(data) {
+    localStorage.setItem(todayKey(), JSON.stringify(data));
+  }
+
+  /* ===================================================
+     ВИДЖЕТ ВОДА (экран 1 — стаканы, 1 стакан = 250 мл, цель 8 стаканов)
+  =================================================== */
+  const WATER_GOAL_GLASSES = 8;
+
+  function renderWater(glasses) {
+    glasses = Math.max(0, Math.min(20, glasses));
+    document.getElementById('w-water').textContent = glasses;
+    const pct = Math.min(100, Math.round(glasses / WATER_GOAL_GLASSES * 100));
+    document.getElementById('bar-water').style.width = pct + '%';
+  }
+
+  function changeWater(delta) {
+    // виджет на экране 1 управляет мл через metrics
+    const { all, key, day } = typeof getMetricDay === 'function'
+      ? getMetricDay()
+      : { all: {}, key: todayKeyShort(), day: { water: 0 } };
+    day.water = Math.max(0, (day.water || 0) + delta * 250);
+    all[key] = day;
+    if (typeof saveMetrics === 'function') saveMetrics(all);
+    const glasses = Math.round(day.water / 250);
+    renderWater(glasses);
+    const data = loadTodayData(); data.water = glasses; saveTodayData(data);
+  }
+
+  /* ===================================================
+     ВИДЖЕТ СОН
+  =================================================== */
+  const sleepLabels = {
+    0:   'не указано',
+    4:   'мало — напасть «недосып»',
+    4.5: 'мало — напасть «недосып»',
+    5:   'чуть меньше нормы',
+    5.5: 'почти норма',
+    6:   'почти норма',
+    6.5: 'норма',
+    7:   'норма — ночная смена ✓',
+    7.5: 'норма — ночная смена ✓',
+    8:   'отлично',
+    8.5: 'отлично',
+    9:   'хорошо',
+    9.5: 'много',
+    10:  'много',
+    10.5:'пересып',
+    11:  'пересып',
+    11.5:'пересып',
+    12:  'марафон сна'
+  };
+
+  function renderSleep(val) {
+    val = parseFloat(val);
+    document.getElementById('w-sleep').textContent = val > 0 ? val : '—';
+    const lbl = sleepLabels[val] || (val > 0 ? val + ' ч' : 'не указано');
+    document.getElementById('sub-sleep').textContent = lbl;
+  }
+
+  function changeSleep(val) {
+    const data = loadTodayData();
+    data.sleep = parseFloat(val);
+    saveTodayData(data);
+    renderSleep(val);
+  }
+
+  /* ===================================================
+     ВИДЖЕТ НАСТРОЕНИЕ
+  =================================================== */
+  const MOOD_COLORS = {
+    purple: '#A88BEA', mint: '#6EE7A0', red: '#FF6B6B',
+    blue: '#6B9FFF', yellow: '#FFD166', gray: '#9898B8',
+    pink: '#FFB3C6', black: '#2D2D4E'
+  };
+  const MOOD_NAMES = {
+    purple:'Фиолетовый', mint:'Мятный', red:'Красный',
+    blue:'Синий', yellow:'Жёлтый', gray:'Серый',
+    pink:'Розовый', black:'Чёрный'
+  };
+
+  function renderMood(moodKey) {
+    const circle = document.getElementById('mood-circle');
+    const label  = document.getElementById('mood-label-today');
+    if (moodKey && MOOD_COLORS[moodKey]) {
+      circle.style.background = MOOD_COLORS[moodKey];
+      circle.style.border = '3px solid rgba(27,27,42,.2)';
+      label.textContent = MOOD_NAMES[moodKey] || moodKey;
+    } else {
+      circle.style.background = 'rgba(237,232,255,.1)';
+      label.textContent = 'не выбрано';
+    }
+  }
+
+  /* ===================================================
+     ВИДЖЕТ ПРИВЫЧКИ
+  =================================================== */
+  function renderHabits(done, total) {
+    document.getElementById('w-habits').textContent = done;
+    document.getElementById('w-habits-total').textContent = '/ ' + total;
+  }
+
+  /* ===================================================
+     МЕТКА ВРЕМЕНИ СУТОК
+  =================================================== */
+  const TIME_LABELS = [
+    { from: 5,  to: 11, label: 'Утренний приём',    cat: 'greeting_morning' },
+    { from: 11, to: 17, label: 'Дневной приём',      cat: 'greeting_morning' },
+    { from: 17, to: 22, label: 'Вечерний приём',     cat: 'greeting_evening' },
+    { from: 22, to: 24, label: 'Ночной приём',       cat: 'greeting_evening' },
+    { from: 0,  to: 5,  label: 'Поздний приём',      cat: 'greeting_evening' },
+  ];
+
+  /* ===================================================
+     АВАТАР-ЗАГЛУШКА (SVG, если фото не загрузится)
+  =================================================== */
+  function profSvg() {
+    return `<svg viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg" width="76" height="76">
+      <rect width="76" height="76" rx="20" fill="#3D2D6B"/>
+      <!-- coat -->
+      <rect x="12" y="50" width="52" height="30" rx="8" fill="white"/>
+      <rect x="24" y="54" width="28" height="28" rx="4" fill="#2D1F5E"/>
+      <!-- bow tie -->
+      <polygon points="31,56 38,60 45,56 38,52" fill="#A88BEA"/>
+      <circle cx="38" cy="56" r="2" fill="#7B5FBB"/>
+      <!-- head -->
+      <ellipse cx="38" cy="36" rx="20" ry="21" fill="#F5D4A0"/>
+      <!-- hair -->
+      <ellipse cx="38" cy="20" rx="23" ry="15" fill="#8B7040"/>
+      <path d="M15,30 Q7,16 18,10 Q23,6 26,16" fill="#8B7040"/>
+      <path d="M24,15 Q20,6 28,4 Q34,2 31,14" fill="#9B8050"/>
+      <path d="M37,13 Q36,3 43,2 Q48,1 45,13" fill="#8B7040"/>
+      <path d="M47,16 Q52,5 59,8 Q64,12 56,22" fill="#9B8050"/>
+      <path d="M56,26 Q65,15 70,22 Q72,28 61,32" fill="#8B7040"/>
+      <!-- face -->
+      <ellipse cx="38" cy="37" rx="17" ry="18" fill="#FAE0B0"/>
+      <!-- glasses -->
+      <circle cx="30" cy="35" r="7" fill="rgba(255,255,255,.7)" stroke="#AAA" stroke-width="1.5"/>
+      <circle cx="46" cy="35" r="7" fill="rgba(255,255,255,.7)" stroke="#AAA" stroke-width="1.5"/>
+      <line x1="37" y1="34" x2="39" y2="34" stroke="#AAA" stroke-width="1.5"/>
+      <line x1="23" y1="34" x2="18" y2="33" stroke="#AAA" stroke-width="1.5"/>
+      <line x1="53" y1="34" x2="58" y2="33" stroke="#AAA" stroke-width="1.5"/>
+      <circle cx="30" cy="35" r="4" fill="#3D2810"/>
+      <circle cx="46" cy="35" r="4" fill="#3D2810"/>
+      <circle cx="29" cy="34" r="1.5" fill="rgba(255,255,255,.5)"/>
+      <circle cx="45" cy="34" r="1.5" fill="rgba(255,255,255,.5)"/>
+      <!-- nose -->
+      <ellipse cx="38" cy="43" rx="3.5" ry="2.5" fill="#E8A878"/>
+      <!-- moustache -->
+      <path d="M28,48 Q33,51 38,49 Q43,51 48,48" fill="#7A6030"/>
+      <!-- mouth smirk -->
+      <path d="M31,52 Q35,55 38,54 Q41,55 44,52" fill="none" stroke="#C09060" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- pen in hair -->
+      <rect x="50" y="10" width="2.5" height="11" rx="1" fill="#2244CC" transform="rotate(20,51,15)"/>
+      <!-- ears -->
+      <ellipse cx="18" cy="38" rx="3" ry="4.5" fill="#F5D4A0"/>
+      <ellipse cx="58" cy="38" rx="3" ry="4.5" fill="#F5D4A0"/>
+    </svg>`;
+  }
+
+  /* ===================================================
+     ИНИЦИАЛИЗАЦИЯ
+  =================================================== */
+  function init() {
+    try { checkDayRollover(); } catch(e) { console.error('checkDayRollover', e); }
+
+    const now     = new Date();
+    const dateStr = formatDate(now);
+    const hour    = now.getHours();
+
+    TABS.forEach(t => {
+      const el = document.getElementById('date-' + t);
+      if (el) el.textContent = dateStr;
+    });
+
+    const timePeriod = TIME_LABELS.find(p =>
+      hour >= p.from && hour < p.to
+    ) || TIME_LABELS[0];
+    document.getElementById('prof-time-label').textContent = timePeriod.label;
+    document.getElementById('prof-greeting').textContent = pickPhrase(timePeriod.cat);
+
+    const dayNum = now.getDate() + now.getMonth() * 31;
+    const arr = phrases.phrase_of_day;
+    document.getElementById('phrase-day').textContent = arr[dayNum % arr.length];
+
+    const data = loadTodayData();
+
+    renderWater(data.water || 0);
+
+    const sleepVal = data.sleep || 0;
+    document.getElementById('slider-sleep').value = sleepVal;
+    renderSleep(sleepVal);
+
+    renderMood(data.mood || null);
+    try { renderMoodScreen(data.mood || null, data.moodNote || ''); } catch(e) { console.error('renderMoodScreen', e); }
+
+    try { renderHabitList(); } catch(e) { console.error('renderHabitList', e); }
+    try { syncHabitWidget(); } catch(e) { console.error('syncHabitWidget', e); }
+
+    try { initMetrics(); } catch(e) { console.error('initMetrics', e); }
+
+    // Тесты — вешаем обработчики здесь, гарантированно после рендера DOM
+    const btnEnergy = document.getElementById('test-entry-energy');
+    const btnMoodBg = document.getElementById('test-entry-mood_bg');
+    if (btnEnergy) btnEnergy.addEventListener('click', function() { startTest('energy'); });
+    if (btnMoodBg) btnMoodBg.addEventListener('click', function() { startTest('mood_bg'); });
+
+    // Астро — в try чтобы не ломало остальное
+    try { initAstro(); } catch(e) { console.error('initAstro', e); }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+  /* ===================================================
+     ПРОТОКОЛ ВОЗДЕРЖАНИЯ — ПРИВЫЧКИ
+  =================================================== */
+  const HABITS_KEY         = 'habits_v1';
+  const HABITS_HISTORY_KEY = 'habits_history_v1';
+  const LAST_ACTIVE_KEY    = 'last_active_date';
+  const MOOD_DIARY_KEY     = 'mood_diary_v1';
+
+  const HABIT_CLEAN = [
+    'День без напасти — диагноз в плюс. Лаборатория фиксирует.',
+    'Чистый день занесён в протокол. Серия растёт.',
+    'Контрольный образец: отрицательный. Отлично.',
+    'Нейронная дисциплина на высоте.',
+    'Иммунитет к напасти окреп ещё на единицу.',
+  ];
+  const HABIT_BROKEN = [
+    'Повторный приём. Это тоже терапия — сброс счётчика, не диагноза.',
+    'Рецидив зафиксирован. Серия сбрасывается — опыт остаётся.',
+    'Лаборатория не осуждает. Начинаем новый отсчёт.',
+    'Протокол перезапущен. Следующий день — снова шанс.',
+    'Это не провал — это данные. Продолжаем наблюдение.',
+  ];
+
+  function randFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function todayKeyShort() {
+    const d = new Date();
+    return d.getFullYear() + '-' +
+      String(d.getMonth()+1).padStart(2,'0') + '-' +
+      String(d.getDate()).padStart(2,'0');
+  }
+
+  function yesterdayKeyShort() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return d.getFullYear() + '-' +
+      String(d.getMonth()+1).padStart(2,'0') + '-' +
+      String(d.getDate()).padStart(2,'0');
+  }
+
+  function loadHabits() {
+    try { return JSON.parse(localStorage.getItem(HABITS_KEY)) || []; }
+    catch { return []; }
+  }
+  function saveHabits(list) {
+    localStorage.setItem(HABITS_KEY, JSON.stringify(list));
+  }
+
+  function loadHabitsHistory() {
+    try { return JSON.parse(localStorage.getItem(HABITS_HISTORY_KEY)) || {}; }
+    catch { return {}; }
+  }
+  function saveHabitsHistory(h) {
+    localStorage.setItem(HABITS_HISTORY_KEY, JSON.stringify(h));
+  }
+
+  /* При первом открытии после полуночи:
+     1. Сохраняем вчерашний статус в историю
+     2. Обновляем last_active_date — сбрасывать lastClean/lastBroken не нужно:
+        todayKeyShort() уже вернёт новую дату, кнопки сами встанут в «не отмечено» */
+  function checkDayRollover() {
+    const today    = todayKeyShort();
+    const lastSeen = localStorage.getItem(LAST_ACTIVE_KEY);
+
+    if (lastSeen === today) return; // тот же день — ничего не делаем
+
+    if (lastSeen) {
+      // архивируем вчерашний день
+      const list    = loadHabits();
+      const history = loadHabitsHistory();
+      history[lastSeen] = list.map(h => ({
+        id:         h.id,
+        name:       h.name,
+        emoji:      h.emoji,
+        clean:      h.lastClean  === lastSeen,
+        broken:     h.lastBroken === lastSeen,
+        streakEOD:  h.streak,
+      }));
+      saveHabitsHistory(history);
+    }
+
+    localStorage.setItem(LAST_ACTIVE_KEY, today);
+  }
+
+  function addHabitPreset(btn, emoji, name) {
+    addHabit(emoji, name);
+  }
+
+  function addHabitFromInput() {
+    const inp = document.getElementById('habit-input');
+    const val = inp.value.trim();
+    if (!val) return;
+    addHabit('📌', val);
+    inp.value = '';
+  }
+
+  function addHabit(emoji, name) {
+    const list = loadHabits();
+    if (list.find(h => h.name === name)) return;
+    // streak, lastClean, lastBroken — всё привязано к датам, не к булевым
+    list.push({ id: Date.now(), emoji, name, streak: 0, lastClean: null, lastBroken: null, msg: null });
+    saveHabits(list);
+    renderHabitList();
+    syncHabitWidget();
+  }
+
+  function deleteHabit(id) {
+    if (!confirm('Удалить привычку из протокола навсегда?')) return;
+    let list = loadHabits().filter(h => h.id !== id);
+    saveHabits(list);
+    renderHabitList();
+    syncHabitWidget();
+  }
+
+  function markClean(id) {
+    const list = loadHabits();
+    const h = list.find(h => h.id === id);
+    if (!h) return;
+    const today = todayKeyShort();
+    if (h.lastClean === today) return;
+    h.streak = (h.lastClean === yesterdayKeyShort()) ? (h.streak || 0) + 1 : 1;
+    h.lastClean  = today;
+    h.lastBroken = null;
+    h.msg = randFrom(HABIT_CLEAN);
+    saveHabits(list);
+    renderHabitList();
+    syncHabitWidget();
+    // серия > 3 — особый звук
+    playSfx(h.streak > 3 ? 'streak' : 'clean_day');
+  }
+
+  function confirmMarkBroken(id) {
+    if (!confirm('Сбросить серию? Это нельзя отменить.')) return;
+    markBroken(id);
+  }
+
+  function markBroken(id) {
+    const list = loadHabits();
+    const h = list.find(h => h.id === id);
+    if (!h) return;
+    const today = todayKeyShort();
+    h.streak     = 0;
+    h.lastBroken = today;
+    h.lastClean  = null;
+    h.msg = randFrom(HABIT_BROKEN);
+    saveHabits(list);
+    renderHabitList();
+    syncHabitWidget();
+    playSfx('trouble');
+  }
+
+  function streakLabel(n) {
+    if (!n || n === 0) return 'серия не начата';
+    if (n === 1) return '1 чистый день подряд';
+    if (n >= 2 && n <= 4) return n + ' чистых дня подряд';
+    return n + ' чистых дней подряд';
+  }
+
+  function renderHabitList() {
+    const list      = loadHabits();
+    const container = document.getElementById('habit-list');
+    const empty     = document.getElementById('habit-empty');
+
+    if (!list.length) {
+      container.innerHTML = '';
+      empty.style.display = '';
+      // все чипы снова видны
+      document.querySelectorAll('.habit-chip').forEach(btn => btn.style.display = '');
+      return;
+    }
+    empty.style.display = 'none';
+    const today = todayKeyShort();
+
+    container.innerHTML = list.map(h => {
+      const doneToday   = h.lastClean  === today;
+      const brokenToday = h.lastBroken === today;
+      const msgBlock    = h.msg
+        ? `<div style="font-size:12px;color:rgba(237,232,255,.55);font-style:italic;margin-top:4px;margin-bottom:10px;line-height:1.5">${h.msg}</div>`
+        : '';
+
+      let actionBlock;
+      if (doneToday) {
+        actionBlock = `
+          <div class="habit-status-ok">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M20 6L9 17l-5-5" stroke="#6EE7A0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            День без напасти — диагноз в плюс
+          </div>
+          <button class="habit-mark-btn restart" style="font-size:11px;padding:7px 12px;opacity:0.5;margin-top:4px" onclick="confirmMarkBroken(${h.id})">Всё же сорвался…</button>`;
+      } else if (brokenToday) {
+        actionBlock = `
+          <div class="habit-broken">Повторный приём. Серия сброшена — завтра новый отсчёт.</div>
+          <button class="habit-mark-btn" onclick="markClean(${h.id})">Всё-таки устоял — вернуть день</button>`;
+      } else {
+        actionBlock = `<button class="habit-mark-btn" onclick="markClean(${h.id})">Отметить чистый день</button>`;
+      }
+
+      return `<div class="habit-card card-dark" id="hcard-${h.id}">
+        <div class="habit-card-top">
+          <div class="habit-emoji-name">
+            <span class="habit-emoji">${h.emoji}</span>
+            <span class="habit-name">${h.name}</span>
+          </div>
+          <button class="habit-delete" onclick="deleteHabit(${h.id})" title="Убрать из протокола">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M18 6L6 18M6 6l12 12" stroke="rgba(237,232,255,.7)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="habit-streak">${streakLabel(h.streak)}</div>
+        ${msgBlock}
+        ${actionBlock}
+      </div>`;
+    }).join('');
+
+    // чипы пресетов: скрываем только уже добавленные
+    document.querySelectorAll('.habit-chip').forEach(btn => {
+      btn.style.display = list.some(h => btn.textContent.includes(h.name)) ? 'none' : '';
+    });
+  }
+
+  function syncHabitWidget() {
+    const list  = loadHabits();
+    const today = todayKeyShort();
+    const done  = list.filter(h => h.lastClean === today).length;
+    renderHabits(done, list.length);
+    const data = loadTodayData();
+    data.habits      = list.map(h => h.lastClean === today);
+    data.habitsTotal = list.length;
+    saveTodayData(data);
+  }
+
+  /* ===================================================
+     ЭКРАН НАСТРОЕНИЯ — ДИАГНОЗ ПО ЦВЕТУ
+  =================================================== */
+  const MOOD_FORECASTS = {
+    red: {
+      state: 'Энергия · Раздражение',
+      scale: 'Шкала 7–10',
+      body:  'Нервная система в режиме повышенной готовности. Лаборатория фиксирует: пик активации. Не глушить — отожмите бурю через тело.',
+      icon:  '🏃',
+      advice:'Выйдите на 20 минут прогулки или сделайте любое физическое действие — шум в голове снижается быстрее, чем кажется.',
+    },
+    yellow: {
+      state: 'Спокойствие · Ровность',
+      scale: 'Шкала 5–7',
+      body:  'Система в балансе. Нет ни провалов, ни пиков — ровный рабочий фон. Профессор доволен: это базовое здоровье.',
+      icon:  '📋',
+      advice:'Ровный день — хороший день для рутины. Закройте то, что давно висит в списке.',
+    },
+    mint: {
+      state: 'Гармония · Восстановление',
+      scale: 'Шкала 6–8',
+      body:  'Уровень помех минимален. Ресурс пополнен. Лаборатория фиксирует: внутренние системы работают штатно.',
+      icon:  '🌿',
+      advice:'Ресурс полный — запланируйте важное, а не срочное. Хороший момент для решений.',
+    },
+    blue: {
+      state: 'Усталость · Грусть',
+      scale: 'Шкала 2–5',
+      body:  'Что-то тянет вниз — это нормально, это гравитация чувств. Профессор рекомендует: не бороться, а просто побыть.',
+      icon:  '🌊',
+      advice:'Пауза без экрана 15 минут. Вернитесь к простым ритуалам: чай, тихо, никаких задач.',
+    },
+    purple: {
+      state: 'Тревога · Напряжение',
+      scale: 'Шкала 1–4',
+      body:  'Мысли бегут вглубь, фоновый шум усилен. Лаборатория фиксирует: нагрузка выше нормы. Снижаем.',
+      icon:  '🧘',
+      advice:'Снизьте нагрузку, верните себе 10 минут тишины. Три медленных вдоха — это не банальность, это физиология.',
+    },
+    gray: {
+      state: 'Равнодушие · Пауза',
+      scale: 'Шкала 3–5',
+      body:  'Ни туда ни сюда — это тоже состояние, а не его отсутствие. Иногда «никак» значит: организм берёт законный выходной.',
+      icon:  '☁️',
+      advice:'Не заставляйте себя «чувствовать». Дайте телу пройти паузу — завтра сигнал будет чище.',
+    },
+    pink: {
+      state: 'Тепло · Открытость',
+      scale: 'Шкала 6–8',
+      body:  'Тепло, мягко, слегка уязвимо — хороший знак. Защитные барьеры снижены в правильную сторону. Лаборатория одобряет.',
+      icon:  '🌸',
+      advice:'Хороший день для близких и для себя. Напишите кому-то важному или сделайте что-то приятное без повода.',
+    },
+    black: {
+      state: 'Тяжесть · Закрытость',
+      scale: 'Шкала 1–3',
+      body:  'Тяжело — значит, что-то важное. Лаборатория не торопит и не осуждает. Это тоже данные, и они будут учтены.',
+      icon:  '🕯️',
+      advice:'Один маленький шаг: выпейте воды, выйдите на пять минут. Больше не требуется. Завтра будут новые данные.',
+    },
+  };
+
+  function selectMood(key) {
+    playSfx('color');
+    const data = loadTodayData();
+    if (!data.moodDate) data.moodDate = null;
+    const today = todayKeyShort();
+    // Можно перезаписать в тот же день
+    data.mood     = key;
+    data.moodDate = today;
+    // Заметку не стираем при смене цвета в тот же день
+    if (data.moodDate !== today) data.moodNote = '';
+    saveTodayData(data);
+
+    renderMoodScreen(key, data.moodNote || '');
+    renderMood(key);           // виджет на экране 1
+  }
+
+  function loadMoodDiary() {
+    try { return JSON.parse(localStorage.getItem(MOOD_DIARY_KEY)) || []; }
+    catch { return []; }
+  }
+  function saveMoodDiary(entries) {
+    localStorage.setItem(MOOD_DIARY_KEY, JSON.stringify(entries));
+  }
+
+  function writeMoodDiaryEntry(moodKey, note) {
+    if (!note || !note.trim()) return;
+    const today   = todayKeyShort();
+    const entries = loadMoodDiary();
+    // одна запись в день — перезаписываем если уже есть
+    const idx = entries.findIndex(e => e.date === today);
+    const entry = { date: today, mood: moodKey, note: note.trim() };
+    if (idx >= 0) entries[idx] = entry;
+    else entries.unshift(entry);  // новые сверху
+    saveMoodDiary(entries);
+  }
+
+  function saveMoodNote(val) {
+    const data = loadTodayData();
+    data.moodNote = val;
+    saveTodayData(data);
+    // Пишем в дневник (перезапись если меняет)
+    writeMoodDiaryEntry(data.mood, val);
+    // показываем «сохранено» на секунду
+    const hint = document.getElementById('mood-save-hint');
+    hint.textContent = 'сохранено в дневник';
+    clearTimeout(hint._t);
+    hint._t = setTimeout(() => { hint.textContent = ''; }, 1500);
+  }
+
+  function clearMoodSelection() {
+    // Позволяем перевыбрать — стираем только визуальное выделение
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+    document.getElementById('mood-diagnosis').classList.remove('visible');
+  }
+
+  /* ===================================================
+     ЭКРАН АСТРО
+  =================================================== */
+  const ASTRO_DOB_KEY = 'astro_dob';
+
+  // ---- Знаки зодиака ----
+  const ZODIAC = [
+    { key:'cap',  emoji:'♑', name:'Козерог',  dates:'22 дек — 19 янв', m1:12,d1:22, m2:1, d2:19 },
+    { key:'aqu',  emoji:'♒', name:'Водолей',  dates:'20 янв — 18 фев', m1:1, d1:20, m2:2, d2:18 },
+    { key:'pis',  emoji:'♓', name:'Рыбы',     dates:'19 фев — 20 мар', m1:2, d1:19, m2:3, d2:20 },
+    { key:'ari',  emoji:'♈', name:'Овен',     dates:'21 мар — 19 апр', m1:3, d1:21, m2:4, d2:19 },
+    { key:'tau',  emoji:'♉', name:'Телец',    dates:'20 апр — 20 май', m1:4, d1:20, m2:5, d2:20 },
+    { key:'gem',  emoji:'♊', name:'Близнецы', dates:'21 май — 20 июн', m1:5, d1:21, m2:6, d2:20 },
+    { key:'can',  emoji:'♋', name:'Рак',      dates:'21 июн — 22 июл', m1:6, d1:21, m2:7, d2:22 },
+    { key:'leo',  emoji:'♌', name:'Лев',      dates:'23 июл — 22 авг', m1:7, d1:23, m2:8, d2:22 },
+    { key:'vir',  emoji:'♍', name:'Дева',     dates:'23 авг — 22 сен', m1:8, d1:23, m2:9, d2:22 },
+    { key:'lib',  emoji:'♎', name:'Весы',     dates:'23 сен — 22 окт', m1:9, d1:23, m2:10,d2:22 },
+    { key:'sco',  emoji:'♏', name:'Скорпион', dates:'23 окт — 21 ноя', m1:10,d1:23, m2:11,d2:21 },
+    { key:'sag',  emoji:'♐', name:'Стрелец',  dates:'22 ноя — 21 дек', m1:11,d1:22, m2:12,d2:21 },
+  ];
+
+  function getZodiacSign(dob) {
+    const m = dob.getMonth() + 1, d = dob.getDate();
+    for (const z of ZODIAC) {
+      if (z.m1 === z.m2) { if (m === z.m1 && d >= z.d1 && d <= z.d2) return z; }
+      else if ((m === z.m1 && d >= z.d1) || (m === z.m2 && d <= z.d2)) return z;
+    }
+    return ZODIAC[0];
+  }
+
+  // ---- Фаза Луны (алгоритм Conways) ----
+  const MOON_PHASES = [
+    { key:'new',      emoji:'🌑', name:'Новолуние' },
+    { key:'waxcres',  emoji:'🌒', name:'Растущий серп' },
+    { key:'waxquart', emoji:'🌓', name:'Первая четверть' },
+    { key:'waxgib',   emoji:'🌔', name:'Растущая луна' },
+    { key:'full',     emoji:'🌕', name:'Полнолуние' },
+    { key:'wangib',   emoji:'🌖', name:'Убывающая луна' },
+    { key:'wanquart', emoji:'🌗', name:'Последняя четверть' },
+    { key:'wancres',  emoji:'🌘', name:'Убывающий серп' },
+  ];
+
+  function getMoonPhase(date) {
+    // Возраст луны в днях (0–29.5) через JDN
+    const y = date.getFullYear(), mo = date.getMonth()+1, d = date.getDate();
+    const a = Math.floor((14 - mo) / 12);
+    const yr = y + 4800 - a, mon = mo + 12*a - 3;
+    const jdn = d + Math.floor((153*mon+2)/5) + 365*yr + Math.floor(yr/4)
+              - Math.floor(yr/100) + Math.floor(yr/400) - 32045;
+    const age = ((jdn - 2451550.1) % 29.530589) + 29.530589;
+    const idx = Math.floor((age % 29.530589) / 29.530589 * 8);
+    return MOON_PHASES[Math.min(idx, 7)];
+  }
+
+  // ---- Планетарный день ----
+  const PLANETS = [
+    { key:'sun', name:'☀️ Солнце',  mod:'День активности и видимости. Хорошо начинать новое, встречаться с людьми.' },
+    { key:'mon', name:'🌙 Луна',    mod:'День интуиции и внутреннего. Прислушайтесь к себе, не к чужим советам.' },
+    { key:'mar', name:'♂️ Марс',   mod:'День действия и решимости. Задача, которую откладывали — сегодня её черёд.' },
+    { key:'mer', name:'☿ Меркурий',mod:'День слов и связей. Переписка, разговоры, договорённости — всё пойдёт легче.' },
+    { key:'jup', name:'♃ Юпитер',  mod:'День расширения и оптимизма. Мыслите масштабнее обычного.' },
+    { key:'ven', name:'♀️ Венера',  mod:'День красоты и удовольствия. Побалуйте себя чем-то приятным.' },
+    { key:'sat', name:'♄ Сатурн',  mod:'День порядка и дисциплины. Списки, структура, завершение начатого.' },
+  ];
+  // Пн=1..Вс=0 → индекс планеты (классическая последовательность)
+  const PLANET_BY_DOW = [1,2,3,4,5,6,0]; // 0=вс→Солнце,1=пн→Луна...
+
+  function getPlanetDay(date) {
+    return PLANETS[PLANET_BY_DOW[date.getDay()]];
+  }
+
+  // ---- Генератор семени для детерминированного выбора ----
+  function seed(date, signKey) {
+    const s = date.getFullYear()*10000 + (date.getMonth()+1)*100 + date.getDate();
+    let h = 0;
+    for (const c of (s + signKey)) { h = (Math.imul(31, h) + c.charCodeAt(0)) | 0; }
+    return Math.abs(h);
+  }
+  function pick(arr, s, salt) { return arr[(s + salt) % arr.length]; }
+
+  // ---- Тексты прогнозов ----
+  // 12 знаков × 8 фаз = 96 ключей. Храним компактно: sign_phase_index
+  // Генерируем на лету из базовых массивов по знаку + фазе
+
+  const SIGN_GENERAL = {
+    ari: ['Овны сегодня — локомотив. Всё, что требует первого шага, ждёт именно вас.','Звёзды намекают: Овну сейчас хочется что-то разрушить и построить заново. Начните со второго.','Энергия в избытке — направьте её в дело, а не в спор.'],
+    tau: ['Телец сегодня находит красоту там, где другие видят только задачу.','Устойчивость — ваш козырь. День хорош для планомерного движения.','Звёзды советуют: не торопитесь. Ваша медлительность — это точность.'],
+    gem: ['Близнецы сегодня генерируют идеи быстрее, чем успевают записывать.','День многозадачности. Главное — не потерять нить среди всех этих нитей.','Звёзды отмечают: у Близнецов сейчас два плана. Оба неплохие.'],
+    can: ['Рак сегодня чувствует тонко и помнит долго. Используйте первое.','Домашняя атмосфера восстанавливает. День для уюта и близких.','Звёзды фиксируют: интуиция Рака сегодня работает как радар.'],
+    leo: ['Лев выходит на сцену. Звёзды дали зелёный свет — действуйте заметно.','День для творчества и признания. Не скромничайте сверх меры.','Звёзды замечают: Льву сегодня нужна аудитория. Даже кот сойдёт.'],
+    vir: ['Дева видит детали, которые другие пропустили. День аналитики и порядка.','Звёзды отмечают: Дева сегодня в своей стихии — системность на высоте.','Список дел составлен? Дева знает, что нет. Составьте.'],
+    lib: ['Весы сегодня ищут равновесие. Оно где-то рядом — почти нашли.','День для диалога и компромиссов. Весы справятся лучше других.','Звёзды фиксируют: Весы сегодня принимают решение. Все четыре.'],
+    sco: ['Скорпион чувствует то, что под поверхностью. День глубины и фокуса.','Звёзды отмечают: интенсивность Скорпиона сегодня — ресурс, а не помеха.','День трансформации. Скорпион умеет — пора применить.'],
+    sag: ['Стрелец сегодня видит горизонт и хочет к нему. Это правильное желание.','День широких идей и оптимистичных планов. Масштаб приветствуется.','Звёзды замечают: Стрелец сегодня хочет всё и сразу. Начните с одного.'],
+    cap: ['Козерог строит. Сегодня хороший день для следующего кирпичика.','Звёзды отмечают: терпение Козерога сегодня работает как суперсила.','День для долгосрочных вложений — времени, внимания, усилий.'],
+    aqu: ['Водолей сегодня мыслит нестандартно. Звёзды одобряют.','День для новых идей и необычных решений. Не оглядывайтесь на шаблоны.','Звёзды фиксируют: Водолей снова придумал что-то, до чего другие не додумались.'],
+    pis: ['Рыбы сегодня плывут по течению — и это стратегия, не слабость.','День для творчества, мечтания и внутренней работы.','Звёзды замечают: интуиция Рыб сегодня подсказывает правильно. Прислушайтесь.'],
+  };
+
+  const PHASE_MODIFIER = {
+    new:      'Новолуние — точка начал. Лучший момент для намерений и первых шагов.',
+    waxcres:  'Растущий серп: энергия набирает ход. Начатое сейчас — набирает силу.',
+    waxquart: 'Первая четверть: момент решений. Если застряли — сегодня преодолеть.',
+    waxgib:   'Луна прибывает: всё, что делаете сейчас, работает интенсивнее.',
+    full:     'Полнолуние: всё видно отчётливее. День для завершений и осознаний.',
+    wangib:   'Убывающая луна: время отпускать и завершать. Не начинайте лишнего.',
+    wanquart: 'Последняя четверть: переосмысление. Что стоит оставить, а что — нет?',
+    wancres:  'Убывающий серп: время покоя и восстановления. Не форсируйте.',
+  };
+
+  const NAPAST_POOL = [
+    'Велик соблазн ответить на сообщение немедленно и неудачно. Пауза спасёт.',
+    'Звёзды предупреждают: прокрастинация сегодня будет особенно изобретательной.',
+    'Опасность дня — сравнивать себя с чужими достижениями в соцсетях.',
+    'Велик риск взять на себя чужое дело, забыв о своём.',
+    'Усталость может маскироваться под плохое настроение. Проверьте, не хочется ли просто поспать.',
+    'Звёзды видят: есть соблазн переедать вечером. Лаборатория не осуждает, но фиксирует.',
+    'Опасность — уйти в список задач и забыть пообедать.',
+    'Велик риск додумать за другого человека что-то, чего он не имел в виду.',
+    'Звёзды предупреждают: бесконечный скроллинг замаскирован под «отдых».',
+    'Опасность дня — начать три дела и не закончить ни одного.',
+    'Велик соблазн отложить неприятный разговор ещё на один день.',
+    'Звёзды видят: самокритика сегодня работает сверхурочно. Дайте ей выходной.',
+  ];
+
+  const REC_POOL = [
+    'День хороших начинаний. Запишите одну идею, которую давно откладывали.',
+    'День для рутины и списков. Скучные дела идут сегодня неожиданно легко.',
+    'День мягкого отдыха. Разрешите себе замедлиться без чувства вины.',
+    'День для разговоров. Позвоните кому-то важному — просто так.',
+    'День физической активности. Даже 20 минут прогулки перезагрузят систему.',
+    'День для творчества. Нарисуйте, напишите, придумайте — без цели и оценки.',
+    'День наведения порядка. Уберите одну вещь с места, где она раздражает.',
+    'День благодарности. Найдите три вещи, которые сегодня шли хорошо.',
+    'День для учёбы. Узнайте что-то новое — хоть пять минут.',
+    'День для планирования. Набросайте следующую неделю хотя бы тезисно.',
+    'День для себя. Сделайте что-то приятное без повода и оправданий.',
+    'День завершений. Закройте одно незаконченное дело — станет легче.',
+  ];
+
+  // ---- Заполняем селекты при загрузке ----
+  function initAstroSelects() {
+    const selDay   = document.getElementById('astro-sel-day');
+    const selMonth = document.getElementById('astro-sel-month');
+    const selYear  = document.getElementById('astro-sel-year');
+    if (!selDay || selDay.options.length > 1) return;
+
+    for (let d = 1; d <= 31; d++) {
+      selDay.add(new Option(d, d));
+    }
+    const months = ['Январь','Февраль','Март','Апрель','Май','Июнь',
+                    'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    months.forEach((m, i) => selMonth.add(new Option(m, i + 1)));
+
+    const curYear = new Date().getFullYear();
+    for (let y = curYear - 10; y >= 1920; y--) {
+      selYear.add(new Option(y, y));
+    }
+  }
+
+  // ---- Логика экрана ----
+  function saveAstroDob() {
+    playSfx('astro');
+    const d = document.getElementById('astro-sel-day').value;
+    const m = document.getElementById('astro-sel-month').value;
+    const y = document.getElementById('astro-sel-year').value;
+    const dob = y + '-' + String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    localStorage.setItem(ASTRO_DOB_KEY, dob);
+    renderAstroForecast();
+  }
+
+  function resetAstroDob() {
+    document.getElementById('astro-setup-view').style.display = '';
+    document.getElementById('astro-forecast-view').style.display = 'none';
+  }
+
+  function renderAstroForecast() {
+    const dob = localStorage.getItem(ASTRO_DOB_KEY);
+    if (!dob) {
+      document.getElementById('astro-setup-view').style.display = '';
+      document.getElementById('astro-forecast-view').style.display = 'none';
+      return;
+    }
+
+    const dobDate  = new Date(dob + 'T12:00:00');
+    const today    = new Date();
+    const sign     = getZodiacSign(dobDate);
+    const moon     = getMoonPhase(today);
+    const planet   = getPlanetDay(today);
+    const s        = seed(today, sign.key);
+
+    // Знак
+    document.getElementById('astro-sign-emoji').textContent = sign.emoji;
+    document.getElementById('astro-sign-name').textContent  = sign.name;
+    document.getElementById('astro-sign-dates').textContent = sign.dates;
+
+    // Контекст
+    document.getElementById('astro-moon-phase').textContent  = moon.emoji + ' ' + moon.name;
+    document.getElementById('astro-planet-day').textContent  = planet.name;
+
+    // Прогноз
+    const generalArr = SIGN_GENERAL[sign.key];
+    document.getElementById('astro-general').textContent    = pick(generalArr, s, 0);
+    document.getElementById('astro-planet-mod').textContent = PHASE_MODIFIER[moon.key];
+    document.getElementById('astro-napast').textContent     = pick(NAPAST_POOL, s, 7);
+    document.getElementById('astro-rec').textContent        = '→ ' + pick(REC_POOL, s, 13);
+
+    // Планетарный модификатор
+    document.getElementById('astro-planet-mod').textContent =
+      planet.mod + '\n' + PHASE_MODIFIER[moon.key];
+
+    // Дата
+    const dateStr = formatDate(today);
+    const el2 = document.getElementById('date-astro2');
+    if (el2) el2.textContent = dateStr;
+
+    document.getElementById('astro-setup-view').style.display    = 'none';
+    document.getElementById('astro-forecast-view').style.display = '';
+  }
+
+  function initAstro() {
+    initAstroSelects();
+    const dob = localStorage.getItem(ASTRO_DOB_KEY);
+    if (dob) {
+      // восстанавливаем значения в селектах
+      const parts = dob.split('-');
+      const selY = document.getElementById('astro-sel-year');
+      const selM = document.getElementById('astro-sel-month');
+      const selD = document.getElementById('astro-sel-day');
+      if (selY) selY.value = parts[0];
+      if (selM) selM.value = parseInt(parts[1]);
+      if (selD) selD.value = parseInt(parts[2]);
+      renderAstroForecast();
+    } else {
+      initAstroSelects();
+    }
+  }
+
+  function renderMoodDiary() {
+    const entries = loadMoodDiary();
+    const card    = document.getElementById('mood-diary-card');
+    const list    = document.getElementById('mood-diary-list');
+    if (!entries.length) { card.style.display = 'none'; return; }
+    card.style.display = '';
+
+    const months = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+    const days   = ['вс','пн','вт','ср','чт','пт','сб'];
+
+    list.innerHTML = entries.slice(0, 30).map((e, i) => {
+      const d   = new Date(e.date);
+      const lbl = days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()];
+      const col = MOOD_COLORS[e.mood] || '#9898B8';
+      const name = MOOD_NAMES[e.mood] || e.mood;
+      const divider = i < entries.length - 1
+        ? '<div class="item-divider"></div>' : '';
+      return `<div class="diary-entry">
+        <div class="diary-dot" style="background:${col}"></div>
+        <div class="diary-entry-body">
+          <div class="diary-date">${lbl} · ${name}</div>
+          <div class="diary-note">${e.note}</div>
+        </div>
+      </div>${divider}`;
+    }).join('');
+  }
+
+  /* ===================================================
+     ЭКРАН ПОКАЗАТЕЛЕЙ
+  =================================================== */
+  const METRICS_KEY = 'metrics_v1';
+
+  function loadMetrics() {
+    try { return JSON.parse(localStorage.getItem(METRICS_KEY)) || {}; } catch { return {}; }
+  }
+  function saveMetrics(d) { localStorage.setItem(METRICS_KEY, JSON.stringify(d)); }
+
+  function getMetricDay() {
+    const all = loadMetrics();
+    const key = todayKeyShort();
+    if (!all[key]) all[key] = { water:0, sleep:0, food:0, walk:0 };
+    return { all, key, day: all[key] };
+  }
+
+  // --- Комментарии профессора ---
+  const CMT = {
+    water: [
+      { max:499,  texts:['Пусто. Лаборатория обеспокоена.','Дегидратация фиксируется. Стакан — прямо сейчас.','Ноль — это не норма. Пить.'] },
+      { max:999,  texts:['Мало. Система требует больше.','Недостаточно. Добавьте ещё пару стаканов.','Начало есть. Продолжайте.'] },
+      { max:1499, texts:['Норма приближается. Ещё немного.','Хороший темп. Финишная прямая.','Уже неплохо. Доберите до нормы.'] },
+      { max:1999, texts:['Почти. Один стакан — и протокол выполнен.','Финальный рывок. Лаборатория ждёт.','98% — это не 100%. Последний стакан.'] },
+      { max:9999, texts:['Норма выполнена. Лаборатория довольна.','Гидратация в порядке. Так держать.','Протокол закрыт. Вода — это база.'] },
+    ],
+    sleep: [
+      { max:4,   texts:['Катастрофически мало. Система под угрозой.','Это не сон — это набег на кровать.','Меньше четырёх? Серьёзный повод замедлиться.'] },
+      { max:5.5, texts:['Маловато. Тело справляется, но скрипит.','Недобор. Завтра — компенсировать.','На пределе нормы. Лаборатория в жёлтой зоне.'] },
+      { max:7.5, texts:['Норма. Лаборатория фиксирует: системы в порядке.','Хорошо. Именно столько и надо.','Сон в норме. Оптимальный вариант.'] },
+      { max:9,   texts:['Немного больше нормы. Тело брало выходной.','Долго, но иногда так надо.','Пересып — тоже сигнал. Следим.'] },
+      { max:12,  texts:['Много. Возможно, накопленная усталость.','Марафон сна зафиксирован.','Это не лень — это восстановление. Или нет.'] },
+    ],
+    food: [
+      { max:0,   texts:['Ноль приёмов? Лаборатория голодает вместе с вами.','Не ели? Это упущение, а не подвиг.'] },
+      { max:1,   texts:['Один раз — мало. Тело работает, а топлива нет.','Одного не хватает. Добавьте хотя бы перекус.'] },
+      { max:2,   texts:['Два раза — на нижней границе.','Можно больше. Три — золотой стандарт.'] },
+      { max:3,   texts:['Три раза — лабораторная норма.','Классика. Завтрак, обед, ужин. Всё по протоколу.'] },
+      { max:4,   texts:['Четыре — хорошо. Небольшие порции и ровный режим.','Дробно и регулярно. Лаборатория одобряет.'] },
+      { max:5,   texts:['Пять — много, но если порции небольшие — ок.','Дробное питание. Следим за порциями.'] },
+    ],
+    walk: [
+      { max:0,   texts:['Ноль минут. Улица ждёт.','Прогулки нет. Даже до подъезда?','Тело создано для движения. Пока — стоит.'] },
+      { max:19,  texts:['Чуть-чуть. Лучше, чем ноль — но ненамного.','Мало. Добавьте хотя бы пару кругов.','Начало есть. Продолжайте.'] },
+      { max:39,  texts:['Неплохо. Почти дотянули до рекомендованного.','Половина нормы. Ещё один выход?','Тридцать минут — хорошо. Шестьдесят — отлично.'] },
+      { max:59,  texts:['Хорошая прогулка. Лаборатория в зелёной зоне.','Норма почти выполнена. Финальный круг?','Близко к цели. Осталось совсем немного.'] },
+      { max:9999,texts:['Норма выполнена. Тело скажет спасибо.','Отлично. Прогулка — лучший антидепрессант.','Протокол движения закрыт.'] },
+    ],
+  };
+
+  function getCmt(type, val) {
+    const seed = val + new Date().getDate();
+    const ranges = CMT[type];
+    const range = ranges.find(r => val <= r.max) || ranges[ranges.length-1];
+    return range.texts[seed % range.texts.length];
+  }
+
+  const DAYS_SHORT = ['вс','пн','вт','ср','чт','пт','сб'];
+
+  function getWeekKeys() {
+    const keys = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      keys.push({
+        key: d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
+        label: DAYS_SHORT[d.getDay()],
+        isToday: i === 0,
+      });
+    }
+    return keys;
+  }
+
+  function renderWeekChart(containerId, field, maxVal, colorClass) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const all  = loadMetrics();
+    const keys = getWeekKeys();
+    const vals = keys.map(k => (all[k.key] || {})[field] || 0);
+    const peak = Math.max(...vals, maxVal * 0.1);
+    const H    = 36; // px высота зоны столбика
+
+    container.innerHTML = keys.map((k, i) => {
+      const pct = Math.min(100, Math.round(vals[i] / peak * 100));
+      const ht  = Math.max(3, Math.round(pct * H / 100));
+      const opacity = k.isToday ? '1' : '0.55';
+      return `<div class="week-bar-wrap" style="opacity:${opacity}">
+        <div class="week-bar-bg" style="height:${H}px">
+          <div class="week-bar-fill" style="height:${ht}px;margin-top:${H-ht}px"></div>
+        </div>
+        <div class="week-bar-label">${k.label}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // --- Вода ---
+  const WATER_GOAL = 2000;
+  function addWater(delta) {
+    const { all, key, day } = getMetricDay();
+    day.water = Math.max(0, (day.water||0) + delta);
+    all[key] = day; saveMetrics(all);
+    renderMetricWater(day.water);
+    syncWaterWidget(day.water);
+    if (delta > 0) playSfx('water');
+  }
+  function renderMetricWater(val) {
+    document.getElementById('m-water-val').textContent = val;
+    const pct = Math.min(100, Math.round(val / WATER_GOAL * 100));
+    document.getElementById('m-water-pct').textContent = pct + '%';
+    document.getElementById('m-water-bar').style.width = pct + '%';
+    document.getElementById('m-water-cmt').textContent = getCmt('water', val);
+    renderWeekChart('m-water-week', 'water', WATER_GOAL);
+  }
+  function syncWaterWidget(val) {
+    // обновляем виджет на экране 1
+    const glasses = Math.round(val / 250);
+    document.getElementById('w-water').textContent = glasses;
+    const pct = Math.min(100, Math.round(glasses / 8 * 100));
+    document.getElementById('bar-water').style.width = pct + '%';
+    // синхронизируем с дневным хранилищем
+    const data = loadTodayData(); data.water = glasses; saveTodayData(data);
+  }
+
+  // --- Сон ---
+  function setMetricSleep(val) {
+    val = parseFloat(val);
+    const { all, key, day } = getMetricDay();
+    const prev = day.sleep || 0;
+    day.sleep = val; all[key] = day; saveMetrics(all);
+    renderMetricSleep(val);
+    // звук только при выборе пресета (не при каждом движении слайдера)
+    if (val !== prev && document.activeElement && document.activeElement.tagName === 'BUTTON') playSfx('sleep');
+    // синхронизируем слайдер на экране 1
+    const s1 = document.getElementById('slider-sleep');
+    if (s1) { s1.value = val; renderSleep(val); }
+    const data = loadTodayData(); data.sleep = val; saveTodayData(data);
+  }
+  function renderMetricSleep(val) {
+    document.getElementById('m-sleep-val').textContent = val > 0 ? val : '—';
+    document.getElementById('m-sleep-cmt').textContent = val > 0 ? getCmt('sleep', val) : 'не указано';
+    document.getElementById('m-sleep-slider').value = val;
+    // подсвечиваем активный пресет
+    document.querySelectorAll('#screen-metrics .m-btn[onclick^="setMetricSleep"]').forEach(b => {
+      b.classList.toggle('active', parseFloat(b.getAttribute('onclick').match(/[\d.]+/)[0]) === val);
+    });
+  }
+
+  // --- Еда ---
+  function setFood(n) {
+    const { all, key, day } = getMetricDay();
+    day.food = n; all[key] = day; saveMetrics(all);
+    renderMetricFood(n);
+  }
+  function renderMetricFood(val) {
+    document.getElementById('m-food-val').textContent = val || 0;
+    document.getElementById('m-food-cmt').textContent = getCmt('food', val||0);
+    document.querySelectorAll('#screen-metrics .m-btn[onclick^="setFood"]').forEach(b => {
+      b.classList.toggle('active', parseInt(b.getAttribute('onclick').match(/\d+/)[0]) === val);
+    });
+  }
+
+  // --- Прогулка ---
+  const WALK_GOAL = 60;
+  function addWalk(delta) {
+    const { all, key, day } = getMetricDay();
+    day.walk = Math.max(0, (day.walk||0) + delta);
+    all[key] = day; saveMetrics(all);
+    renderMetricWalk(day.walk);
+  }
+  function renderMetricWalk(val) {
+    document.getElementById('m-walk-val').textContent = val;
+    const pct = Math.min(100, Math.round(val / WALK_GOAL * 100));
+    document.getElementById('m-walk-pct').textContent = pct + '%';
+    document.getElementById('m-walk-bar').style.width = pct + '%';
+    document.getElementById('m-walk-cmt').textContent = getCmt('walk', val);
+    renderWeekChart('m-walk-week', 'walk', WALK_GOAL);
+  }
+
+  // --- Инициализация экрана ---
+  function initMetrics() {
+    const { day } = getMetricDay();
+    renderMetricWater(day.water || 0);
+    renderMetricSleep(day.sleep || 0);
+    renderMetricFood(day.food  || 0);
+    renderMetricWalk(day.walk  || 0);
+  }
+
+  /* ===================================================
+     ЭКРАН СТАТИСТИКИ
+  =================================================== */
+  let _statsPeriod = 'week';
+
+  function setStatsPeriod(p) {
+    _statsPeriod = p;
+    document.getElementById('period-week').classList.toggle('active', p === 'week');
+    document.getElementById('period-month').classList.toggle('active', p === 'month');
+    renderStats();
+  }
+
+  // Возвращает массив ключей дат за период (сегодня назад)
+  function getPeriodKeys(period) {
+    const n = period === 'week' ? 7 : 30;
+    const keys = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      keys.push(d.getFullYear() + '-' +
+        String(d.getMonth()+1).padStart(2,'0') + '-' +
+        String(d.getDate()).padStart(2,'0'));
+    }
+    return keys;
+  }
+
+  // ---- Протокол дня: умная рекомендация ----
+  const BREATH_478 = [
+    { n:'1', t:'Вдох — 4 секунды. Медленно, через нос.' },
+    { n:'2', t:'Задержка — 7 секунд. Не форсируйте.' },
+    { n:'3', t:'Выдох — 8 секунд. Через рот, плавно.' },
+    { n:'↺', t:'Повторите 3–4 раза. Это физиология, не магия.' },
+  ];
+
+  function buildDayRec() {
+    const today    = todayKeyShort();
+    const metrics  = loadMetrics();
+    const day      = (metrics[today] || {});
+    const todayData= loadTodayData();
+    const habits   = loadHabits();
+    const tests    = loadTestsData();
+    const recs     = [];
+
+    // 1. Мало сна
+    const sleep = day.sleep || 0;
+    if (sleep > 0 && sleep < 6) {
+      recs.push({
+        main:   'Протокол сна активирован. Сегодня — режим экономии.',
+        backup: 'Уберите экраны за час до сна. Подъём и отбой — в одно время. Тело любит предсказуемость.',
+        steps:  null,
+      });
+    }
+
+    // 2. Мало воды
+    const water = day.water || 0;
+    if (water < 1000 && new Date().getHours() >= 14) {
+      recs.push({
+        main:   'Вода на нуле. Лаборатория беспокоится.',
+        backup: 'Поставьте стакан перед собой прямо сейчас. Видимость — первый шаг.',
+        steps:  null,
+      });
+    }
+
+    // 3. Тревожный фон (красная/жёлтая зона теста)
+    const bgTest = tests['mood_bg'];
+    if (bgTest && bgTest.date === today && (bgTest.zone === 'red' || bgTest.zone === 'yellow')) {
+      recs.push({
+        main:   'Тревожный фон зафиксирован. Техника 4-7-8 — прямо сейчас.',
+        backup: 'Три цикла занимают меньше двух минут. Это физиология.',
+        steps:  BREATH_478,
+      });
+    }
+
+    // 4. Серия > 3 дней у хоть одной привычки
+    const heroHabit = habits.find(h => (h.streak || 0) > 3);
+    if (heroHabit) {
+      recs.push({
+        main:   `«${heroHabit.name}» — ${heroHabit.streak} дней подряд. Я же говорил.`,
+        backup: 'Серия — это не случайность. Это система. Продолжайте.',
+        steps:  null,
+      });
+    }
+
+    // Дефолт — если ничего не сработало
+    if (!recs.length) {
+      recs.push({
+        main:   'Все системы в норме. Лаборатория довольна.',
+        backup: 'Запишите одно хорошее, что случилось сегодня. Просто так.',
+        steps:  null,
+      });
+    }
+
+    return recs[0];
+  }
+
+  function renderDayRec() {
+    const rec = buildDayRec();
+    document.getElementById('stats-rec-main').textContent = rec.main;
+    document.getElementById('stats-rec-backup').textContent = rec.backup;
+    const stepsEl = document.getElementById('stats-rec-steps');
+    if (rec.steps) {
+      stepsEl.style.display = '';
+      stepsEl.innerHTML = rec.steps.map(s =>
+        `<div class="breathing-step">
+          <div class="breathing-num">${s.n}</div>
+          <span>${s.t}</span>
+        </div>`
+      ).join('');
+    } else {
+      stepsEl.style.display = 'none';
+    }
+  }
+
+  // ---- Заключение профессора ----
+  const CONCLUSION_RULES = [
+    // [условие-функция, текст]
+    [d => d.avgSleep >= 7 && d.avgSleep <= 9,
+     'Сон в норме. Лаборатория фиксирует: главный ресурс соблюдается.'],
+    [d => d.avgSleep > 0 && d.avgSleep < 6,
+     'Средний сон ниже нормы. Это не героизм — это долг перед организмом.'],
+    [d => d.avgWater >= 1500,
+     'Гидратация в порядке. Протокол воды выполняется стабильно.'],
+    [d => d.avgWater > 0 && d.avgWater < 800,
+     'Воды мало. Системы работают на сухом топливе.'],
+    [d => d.cleanDays >= 5,
+     d => `${d.cleanDays} чистых дней — это уже не случайность. Это характер.`],
+    [d => d.cleanDays >= 2,
+     d => `${d.cleanDays} чистых дня зафиксировано. Серия строится.`],
+    [d => d.moodDays > 0 && d.topMood,
+     d => `Преобладающий цвет периода — ${d.topMoodName}. Лаборатория приняла к сведению.`],
+    [d => d.totalDays <= 1,
+     'Данных пока мало. Лаборатория начинает наблюдение.'],
+  ];
+
+  function buildConclusion(stats) {
+    const lines = CONCLUSION_RULES
+      .filter(([fn]) => fn(stats))
+      .slice(0, 3)
+      .map(([, text]) => typeof text === 'function' ? text(stats) : text);
+    if (!lines.length) return 'Данных за период недостаточно для заключения. Продолжайте вести журнал.';
+    return lines.join(' ');
+  }
+
+  // ---- Основной рендер статистики ----
+  function renderStats() {
+    const keys      = getPeriodKeys(_statsPeriod);
+    const allM      = loadMetrics();
+    const allT      = loadTestsData();
+    const habits    = loadHabits();
+    const today     = todayKeyShort();
+    const DAYS_SH   = ['вс','пн','вт','ср','чт','пт','сб'];
+
+    // --- Собираем данные за период ---
+    const sleepVals = [], waterVals = [];
+    keys.forEach(k => {
+      const m = allM[k] || {};
+      if (m.sleep > 0) sleepVals.push(m.sleep);
+      if (m.water > 0) waterVals.push(m.water);
+    });
+    const avgSleep = sleepVals.length
+      ? Math.round(sleepVals.reduce((a,b)=>a+b,0) / sleepVals.length * 10) / 10 : 0;
+    const avgWater = waterVals.length
+      ? Math.round(waterVals.reduce((a,b)=>a+b,0) / waterVals.length) : 0;
+
+    // Настроения за период
+    const moodCounts = {};
+    const todayData  = loadTodayData();
+    keys.forEach(k => {
+      // из дневника настроения
+    });
+    const diary = loadMoodDiary();
+    diary.forEach(e => {
+      if (keys.includes(e.date)) moodCounts[e.mood] = (moodCounts[e.mood]||0) + 1;
+    });
+    // сегодняшнее настроение если ещё нет в дневнике
+    if (todayData.mood && keys.includes(today)) {
+      if (!moodCounts[todayData.mood]) moodCounts[todayData.mood] = 1;
+    }
+
+    const topMoodEntry = Object.entries(moodCounts).sort((a,b)=>b[1]-a[1])[0];
+    const topMood      = topMoodEntry ? topMoodEntry[0] : null;
+
+    // Чистые дни привычек за период
+    const cleanDays = habits.reduce((acc, h) => {
+      const cnt = keys.filter(k => {
+        const hist = JSON.parse(localStorage.getItem('habits_history_v1')||'{}');
+        const dayH = hist[k];
+        if (dayH) { const e = dayH.find(x=>x.id===h.id); return e && e.clean; }
+        if (k === today) return h.lastClean === today;
+        return false;
+      }).length;
+      return acc + cnt;
+    }, 0);
+
+    const stats = {
+      avgSleep, avgWater, cleanDays,
+      totalDays: keys.length,
+      moodDays:  Object.values(moodCounts).reduce((a,b)=>a+b,0),
+      topMood,
+      topMoodName: topMood ? (MOOD_NAMES[topMood]||topMood) : '',
+    };
+
+    // --- Протокол дня ---
+    renderDayRec();
+
+    // --- Заключение ---
+    document.getElementById('stats-conclusion-text').textContent = buildConclusion(stats);
+
+    // --- Настроения ---
+    const moodOrder = ['purple','mint','red','blue','yellow','gray','pink','black'];
+    const maxMood   = Math.max(1, ...Object.values(moodCounts));
+    document.getElementById('stats-mood-bars').innerHTML =
+      moodOrder.filter(k => moodCounts[k]).map(k => {
+        const pct  = Math.round((moodCounts[k]||0) / maxMood * 100);
+        const col  = MOOD_COLORS[k];
+        const name = MOOD_NAMES[k];
+        return `<div class="mood-bar-row">
+          <div class="mood-bar-name">${name}</div>
+          <div class="mood-bar-track">
+            <div class="mood-bar-fill" style="width:${pct}%;background:${col}"></div>
+          </div>
+          <div class="mood-bar-cnt">${moodCounts[k]}</div>
+        </div>`;
+      }).join('') || '<div class="t-xs" style="opacity:.6">Данных пока нет</div>';
+
+    // --- Средние показатели ---
+    document.getElementById('stats-avg-sleep').textContent = avgSleep || '—';
+    document.getElementById('stats-avg-water').textContent = avgWater || '—';
+
+    // --- Привычки ---
+    const habitsHTML = habits.map(h => {
+      const cleanInPeriod = keys.filter(k => {
+        const hist = JSON.parse(localStorage.getItem('habits_history_v1')||'{}');
+        const dayH = hist[k];
+        if (dayH) { const e = dayH.find(x=>x.id===h.id); return e && e.clean; }
+        if (k === today) return h.lastClean === today;
+        return false;
+      }).length;
+      return `<div class="hst-row">
+        <span class="hst-name">${h.emoji} ${h.name}</span>
+        <span class="hst-val">${cleanInPeriod} / ${keys.length}</span>
+      </div>`;
+    }).join('');
+    document.getElementById('stats-habits-table').innerHTML =
+      habitsHTML || '<div class="t-xs" style="opacity:.6">Привычки не добавлены</div>';
+    document.getElementById('stats-habits-block').style.display =
+      habits.length ? '' : 'none';
+
+    // --- Динамика тестов ---
+    ['energy','mood_bg'].forEach(tid => {
+      const el = document.getElementById('stats-trend-' + tid);
+      if (!el) return;
+      // берём до 14 последних дней с результатами
+      const history = JSON.parse(localStorage.getItem('tests_history_v1')||'{}');
+      const H = 40;
+      const pts = keys.map(k => {
+        const rec = history[k] && history[k][tid];
+        if (!rec) {
+          if (k === today && allT[tid] && allT[tid].date === today) return allT[tid].score;
+          return null;
+        }
+        return rec.score;
+      });
+      const withData = pts.filter(v=>v!==null);
+      if (!withData.length) { el.innerHTML = '<div class="t-xs" style="opacity:.5">Тесты ещё не проходились</div>'; return; }
+      const maxV = 30;
+      const dKeys = keys.slice(-Math.min(keys.length,10));
+      el.innerHTML = dKeys.map((k,i) => {
+        const idx = keys.indexOf(k);
+        const val = pts[idx];
+        const ht  = val !== null ? Math.max(3, Math.round(val/maxV*H)) : 0;
+        const d   = new Date(k+'T12:00:00');
+        const lbl = DAYS_SH[d.getDay()];
+        const col = val === null ? 'transparent' :
+          val <= 10 ? '#6EE7A0' : val <= 20 ? '#FFD166' : '#FF6B6B';
+        return `<div class="trend-col">
+          <div class="trend-bar-bg" style="height:${H}px">
+            <div class="trend-bar-fill" style="height:${ht}px;margin-top:${H-ht}px;background:${col}"></div>
+          </div>
+          <div class="trend-label">${lbl}</div>
+        </div>`;
+      }).join('');
+    });
+
+    // --- Дневник настроения ---
+    renderMoodDiary();
+  }
+
+  /* ===================================================
+     ЭКРАН ТЕСТОВ
+  =================================================== */
+  const TESTS_KEY = 'tests_v1';
+
+  const TESTS_DATA = {
+    energy: {
+      title: 'Уровень энергии',
+      questions: [
+        { theme: 'Сонливость',    text: 'Насколько трудно было проснуться сегодня?' },
+        { theme: 'Сонливость',    text: 'Вы чувствовали желание поспать в течение дня?' },
+        { theme: 'Сонливость',    text: 'Тело ощущалось тяжёлым или вялым?' },
+        { theme: 'Интерес',       text: 'Вам было сложно найти интерес к делам?' },
+        { theme: 'Интерес',       text: 'Привычные занятия казались скучными или бессмысленными?' },
+        { theme: 'Интерес',       text: 'Вы избегали общения или активности без видимой причины?' },
+        { theme: 'Концентрация',  text: 'Мысли разбегались, сложно было сосредоточиться?' },
+        { theme: 'Концентрация',  text: 'Вы несколько раз перечитывали одно и то же или переспрашивали?' },
+        { theme: 'Прокрастинация',text: 'Откладывали начало задач, зная, что надо сделать?' },
+        { theme: 'Прокрастинация',text: 'Завершённых дел было меньше, чем обычно?' },
+      ],
+      zones: {
+        green:  { max: 10, label: 'Зелёная зона', title: 'Энергия в норме',
+          text: 'Лаборатория фиксирует: фоновый уровень в порядке. Незначительные помехи — не более обычного.',
+          tips: ['🌿 Поддерживайте режим сна — это фундамент, на котором держится остальное.', '🎯 Выберите одну важную задачу на сегодня и завершите её.'] },
+        yellow: { max: 20, label: 'Жёлтая зона', title: 'Есть признаки усталости',
+          text: 'Система работает, но с нагрузкой. Некоторые ресурсы подходят к границе — стоит обратить внимание.',
+          tips: ['😴 Добавьте 30 минут к ночному сну сегодня или устройте тихий час.', '📵 Уберите экраны за час до сна — это один из самых быстрых способов восстановиться.'] },
+        red:    { max: 30, label: 'Красная зона', title: 'Выраженное истощение',
+          text: 'Лаборатория фиксирует: резервы существенно снижены. Это сигнал, а не приговор — системы восстанавливаются.',
+          tips: ['🛑 Уберите из сегодняшнего дня всё необязательное. Одно дело — максимум.', '🚶 Короткая прогулка на воздухе без телефона работает лучше кофе.'] },
+      },
+    },
+    mood_bg: {
+      title: 'Внутренний фон',
+      questions: [
+        { theme: 'Напряжение',       text: 'Тело было зажато — плечи, челюсть, дыхание?' },
+        { theme: 'Напряжение',       text: 'Ощущалось внутреннее «сжатие» без конкретной причины?' },
+        { theme: 'Напряжение',       text: 'Трудно было расслабиться даже в спокойной обстановке?' },
+        { theme: 'Раздражительность',text: 'Мелкие вещи выводили из себя сильнее обычного?' },
+        { theme: 'Раздражительность',text: 'Вы срывались или хотели сорваться на других?' },
+        { theme: 'Раздражительность',text: 'Слова других воспринимались острее, чем обычно?' },
+        { theme: 'Тревога',          text: 'Мысли о будущем вызывали беспокойство?' },
+        { theme: 'Тревога',          text: 'Трудно было остановить поток тревожных мыслей?' },
+        { theme: 'Тревога',          text: 'Ловили себя на сценариях «а вдруг» или «что если»?' },
+        { theme: 'Тревога',          text: 'Телесные симптомы тревоги — сердцебиение, комок в горле?' },
+      ],
+      zones: {
+        green:  { max: 10, label: 'Зелёная зона', title: 'Фон спокойный',
+          text: 'Уровень фонового напряжения в норме. Лаборатория фиксирует: внутренние системы работают без перегрузки.',
+          tips: ['🧘 Сохраните то, что делаете — режим, привычки, покой.', '📓 Если хочется — запишите, что сегодня шло хорошо. Это работает как якорь.'] },
+        yellow: { max: 20, label: 'Жёлтая зона', title: 'Повышенный фон',
+          text: 'Напряжение или тревога присутствуют и заметны. Не критично, но система сигнализирует: нужна разгрузка.',
+          tips: ['🌬️ Попробуйте технику 4-7-8: вдох 4 сек, задержка 7, выдох 8. Три цикла.', '📵 Снизьте поток входящей информации — меньше новостей и соцсетей сегодня.'] },
+        red:    { max: 30, label: 'Красная зона', title: 'Высокое напряжение',
+          text: 'Лаборатория фиксирует: фоновый уровень тревоги или раздражения значительно выше нормы. Это требует внимания.',
+          tips: ['🤝 Поговорите с кем-то, кому доверяете — не решать, просто выговориться.', '🛁 Дайте телу сигнал безопасности: тёплый душ, прогулка, любое физическое успокоение.'] },
+      },
+    },
+  };
+
+  // --- состояние активного теста ---
+  let _quiz = { testId: null, answers: [] };
+
+  function loadTestsData() {
+    try { return JSON.parse(localStorage.getItem(TESTS_KEY)) || {}; }
+    catch { return {}; }
+  }
+  function saveTestsData(d) { localStorage.setItem(TESTS_KEY, JSON.stringify(d)); }
+
+  function getZone(score, zones) {
+    if (score <= zones.green.max)  return { key: 'green',  ...zones.green };
+    if (score <= zones.yellow.max) return { key: 'yellow', ...zones.yellow };
+    return { key: 'red', ...zones.red };
+  }
+
+  function zoneBadgeHTML(zoneKey, label) {
+    const colors = { green: '#6EE7A0', yellow: '#FFD166', red: '#FF6B6B' };
+    const bg     = { green: 'rgba(110,231,160,.15)', yellow: 'rgba(255,209,102,.15)', red: 'rgba(255,107,107,.15)' };
+    return `<span class="test-last-zone" style="background:${bg[zoneKey]};color:${colors[zoneKey]}">
+      <span class="zone-dot" style="background:${colors[zoneKey]}"></span>${label}
+    </span>`;
+  }
+
+  function renderTestsBadges() {
+    const data = loadTestsData();
+    const today = todayKeyShort();
+    ['energy','mood_bg'].forEach(id => {
+      const el = document.getElementById('test-' + id + '-badge');
+      if (!el) return;
+      const rec = data[id];
+      if (rec && rec.date === today) {
+        el.innerHTML = zoneBadgeHTML(rec.zone, rec.zoneLabel);
+      } else {
+        el.innerHTML = `<span class="t-xs" style="color:rgba(27,27,42,.6);font-weight:600">не пройден</span>`;
+      }
+    });
+  }
+
+  function startTest(testId) {
+    _quiz = { testId, answers: Array(10).fill(null) };
+    const def = TESTS_DATA[testId];
+
+    document.getElementById('quiz-title-label').textContent = def.title;
+    updateQuizProgress();
+
+    // Строим все 10 вопросов сразу — скроллим
+    const container = document.getElementById('quiz-questions');
+    container.innerHTML = def.questions.map((q, i) => `
+      <div class="quiz-q" id="qq-${i}">
+        <div class="quiz-q-num">Вопрос ${i+1} из 10</div>
+        <div class="quiz-q-theme">${q.theme}</div>
+        <div class="quiz-q-text">${q.text}</div>
+        <div class="quiz-scale">
+          ${[0,1,2,3].map(v => `
+            <button class="quiz-scale-btn" data-q="${i}" data-v="${v}" onclick="answerQ(${i},${v})">
+              ${v}<br><span style="font-size:9px;opacity:.7">${['нет','редко','часто','всегда'][v]}</span>
+            </button>`).join('')}
+        </div>
+      </div>`).join('');
+
+    document.getElementById('quiz-submit').disabled = true;
+    showTestView('quiz');
+  }
+
+  function answerQ(qIdx, val) {
+    _quiz.answers[qIdx] = val;
+    // обновляем кнопки
+    document.querySelectorAll(`.quiz-scale-btn[data-q="${qIdx}"]`).forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.v) === val);
+    });
+    updateQuizProgress();
+    // разблокируем кнопку если все отвечены
+    document.getElementById('quiz-submit').disabled =
+      _quiz.answers.some(a => a === null);
+  }
+
+  function updateQuizProgress() {
+    const answered = _quiz.answers.filter(a => a !== null).length;
+    document.getElementById('quiz-progress-label').textContent =
+      answered === 10 ? 'Все вопросы отвечены' : `Отвечено ${answered} из 10`;
+  }
+
+  function submitTest() {
+    playSfx('test');
+    const def   = TESTS_DATA[_quiz.testId];
+    const score = _quiz.answers.reduce((s, v) => s + (v || 0), 0);
+    const zone  = getZone(score, def.zones);
+
+    // Сохраняем
+    const data  = loadTestsData();
+    const todayK = todayKeyShort();
+    data[_quiz.testId] = { date: todayK, score, zone: zone.key, zoneLabel: zone.label };
+    saveTestsData(data);
+    // сохраняем в историю тестов для статистики
+    const testHist = JSON.parse(localStorage.getItem('tests_history_v1')||'{}');
+    if (!testHist[todayK]) testHist[todayK] = {};
+    testHist[todayK][_quiz.testId] = { score, zone: zone.key };
+    localStorage.setItem('tests_history_v1', JSON.stringify(testHist));
+
+    // Рендерим результат
+    const zColors = { green: 'var(--card-mint)', yellow: '#FFF3C4', red: '#FFE0E0' };
+    const zText   = { green: 'var(--text-on-mint)', yellow: '#5A4000', red: '#6B0000' };
+    const bgCol   = zColors[zone.key];
+    const txtCol  = zText[zone.key];
+
+    document.getElementById('result-title-label').textContent = def.title;
+    document.getElementById('result-card').innerHTML = `
+      <div class="zone-result-card" style="background:${bgCol};color:${txtCol}">
+        <div class="zone-result-label">${zoneBadgeHTML(zone.key, zone.label)}</div>
+        <div class="zone-result-title" style="margin-top:10px">${zone.title}</div>
+        <div class="zone-result-text">${zone.text}</div>
+        <div class="zone-tips">
+          ${zone.tips.map(t => `<div class="zone-tip">
+            <span class="zone-tip-icon">${t.slice(0,2)}</span>
+            <span>${t.slice(2).trim()}</span>
+          </div>`).join('')}
+        </div>
+        <button class="zone-retake-btn" onclick="startTest('${_quiz.testId}')">Пройти заново</button>
+      </div>`;
+
+    showTestView('result');
+  }
+
+  function cancelTest()  { showTestView('list'); }
+  function closeResult() { showTestView('list'); }
+
+  function showTestView(view) {
+    document.getElementById('tests-list-view').style.display  = view === 'list'   ? '' : 'none';
+    document.getElementById('tests-quiz-view').style.display  = view === 'quiz'   ? '' : 'none';
+    document.getElementById('tests-result-view').style.display= view === 'result' ? '' : 'none';
+    if (view === 'list') renderTestsBadges();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderMoodScreen(key, note) {
+    if (!key) {
+      document.getElementById('mood-diagnosis').classList.remove('visible');
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+      return;
+    }
+    // Выделяем кружок
+    document.querySelectorAll('.mood-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.key === key);
+    });
+    // Прогноз
+    const fc = MOOD_FORECASTS[key];
+    document.getElementById('mood-diag-circle').style.background = MOOD_COLORS[key];
+    document.getElementById('mood-diag-text').innerHTML = fc
+      ? `<div class="mood-diag-state">${fc.state}</div>
+         <div class="mood-diag-scale">${fc.scale}</div>
+         <div class="mood-diag-body">${fc.body}</div>
+         <div class="mood-diag-advice">
+           <span class="mood-diag-advice-icon">${fc.icon}</span>
+           <span>${fc.advice}</span>
+         </div>`
+      : '…';
+    // Заметка
+    document.getElementById('mood-note').value = note || '';
+    document.getElementById('mood-save-hint').textContent = '';
+    // Показываем блок
+    document.getElementById('mood-diagnosis').classList.add('visible');
+  }
+
+  /* ===================================================
+     МОДУЛЬ ЗВУКА
+  =================================================== */
+  const SFX_KEY = 'sound_sfx';
+  const SFX_FILES = {
+    tap:       'audio/tap.wav',
+    water:     'audio/water.wav',
+    sleep:     'audio/sleep.wav',
+    color:     'audio/color.wav',
+    test:      'audio/test.wav',
+    clean_day: 'audio/clean_day.wav',
+    streak:    'audio/streak.wav',
+    trouble:   'audio/trouble.wav',
+    astro:     'audio/astro.wav',
+    protocol:  'audio/protocol.wav',
+  };
+
+  let _currentSource = null;
+
+  function sfxEnabled() {
+    return localStorage.getItem(SFX_KEY) !== 'off';
+  }
+
+  function playSfx(name) {
+    if (!sfxEnabled()) return;
+    const url = SFX_FILES[name];
+    if (!url) return;
+    if (_currentSource) {
+      try { _currentSource.pause(); _currentSource.currentTime = 0; } catch(e) {}
+      _currentSource = null;
+    }
+    const audio = new Audio(url);
+    _currentSource = audio;
+    audio.play().catch(() => {});
+    audio.onended = () => { if (_currentSource === audio) _currentSource = null; };
+  }
+
+  function stopSfx() {
+    if (_currentSource) {
+      try { _currentSource.pause(); _currentSource.currentTime = 0; } catch(e) {}
+      _currentSource = null;
+    }
+  }
+
+  // SVG иконок динамика
+  const SVG_SOUND_ON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <path d="M11 5L6 9H2v6h4l5 4V5z" stroke="#EDE8FF" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M15.54 8.46a5 5 0 010 7.07" stroke="#6EE7A0" stroke-width="2" stroke-linecap="round"/>
+    <path d="M19.07 4.93a10 10 0 010 14.14" stroke="#6EE7A0" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+  </svg>`;
+  const SVG_SOUND_OFF = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <path d="M11 5L6 9H2v6h4l5 4V5z" stroke="rgba(237,232,255,.4)" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="23" y1="9" x2="17" y2="15" stroke="rgba(237,232,255,.4)" stroke-width="2" stroke-linecap="round"/>
+    <line x1="17" y1="9" x2="23" y2="15" stroke="rgba(237,232,255,.4)" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+
+  function _updateSfxBtn() {
+    const btn = document.getElementById('sfx-toggle');
+    if (!btn) return;
+    const on = sfxEnabled();
+    btn.innerHTML = on ? SVG_SOUND_ON : SVG_SOUND_OFF;
+    btn.style.opacity = on ? '1' : '0.6';
+  }
+
+  let _toastTimer = null;
+  function _showSfxToast(text) {
+    const el = document.getElementById('sfx-toast');
+    if (!el) return;
+    el.textContent = text;
+    el.style.display = '';
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+  }
+
+  function toggleSfx() {
+    const wasOn = sfxEnabled();
+    localStorage.setItem(SFX_KEY, wasOn ? 'off' : 'on');
+    if (wasOn) {
+      stopSfx();
+      _showSfxToast('Приём проходит в тишине. Согласен, тишина — тоже терапия.');
+    } else {
+      _showSfxToast('Слышу вас, коллеги.');
+      playSfx('tap');
+    }
+    _updateSfxBtn();
+  }
+
+  // Инициализация кнопки при загрузке
+  document.addEventListener('DOMContentLoaded', _updateSfxBtn);
+</script>
+</body>
+</html>
