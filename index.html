@@ -846,14 +846,64 @@
       line-height: 1.5; margin-bottom: 12px;
     }
     .quiz-scale {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 0 8px;
     }
+    .quiz-scale-labels {
+      position: relative;
+      height: 18px;
+      margin-bottom: 2px;
+    }
+    /* Метки позиционируются точно под стопами бегунка.
+       Бегунок: min=-1, max=3 (5 шагов), thumb=30px.
+       Позиция стопа v: left = calc(15px + (v+1)/4 * (100% - 30px)), центрируем через translateX(-50%) */
+    .quiz-scale-labels span {
+      position: absolute;
+      transform: translateX(-50%);
+      font-size: 10px; font-weight: 700;
+      color: var(--text-on-dark);
+      opacity: .75;
+      white-space: nowrap;
+    }
+    .quiz-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(to right, var(--amber) 0%, var(--amber) 0%, rgba(237,232,255,.18) 0%);
+    }
+    .quiz-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 3px solid var(--card-dark);
+      box-shadow: 0 2px 8px rgba(0,0,0,.35);
+      cursor: pointer;
+    }
+    .quiz-slider::-moz-range-thumb {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 3px solid var(--card-dark);
+      box-shadow: 0 2px 8px rgba(0,0,0,.35);
+      cursor: pointer;
+    }
+    .quiz-slider-val {
+      text-align: center;
+      font-size: 13px; font-weight: 800;
+      color: var(--amber);
+      letter-spacing: .5px;
+    }
+    /* оставляем пустой класс чтобы не ломать JS-ссылки */
     .quiz-scale-btn {
-      border: none; border-radius: 11px;
-      padding: 10px 4px;
-      font-size: 11px; font-weight: 700;
+      display: none;
       font-family: inherit;
       background: rgba(237,232,255,.1);
       color: rgba(237,232,255,.55);
@@ -861,11 +911,6 @@
       transition: background .12s, color .12s, transform .1s;
       -webkit-tap-highlight-color: transparent;
       text-align: center; line-height: 1.3;
-    }
-    .quiz-scale-btn:active { transform: scale(.93); }
-    .quiz-scale-btn.active {
-      background: var(--amber);
-      color: var(--text-base);
     }
     .quiz-submit-btn {
       width: 100%; border: none; border-radius: 14px;
@@ -919,6 +964,32 @@
       background: rgba(237,232,255,.12); color: rgba(237,232,255,.8);
     }
     .zone-retake-btn:active { opacity: .7; }
+    .test-note-wrap {
+      margin-top: 14px;
+    }
+    .test-note-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .07em; opacity: .65; margin-bottom: 6px;
+    }
+    .test-note-input {
+      width: 100%; border-radius: 12px; border: 2px solid rgba(27,27,42,.18);
+      background: rgba(255,255,255,.55); color: var(--text-base);
+      font-size: 13px; font-weight: 500; font-family: inherit;
+      padding: 10px 14px; resize: none; outline: none;
+      line-height: 1.5; min-height: 72px;
+    }
+    .test-note-input:focus { border-color: rgba(27,27,42,.4); }
+    .test-note-save-btn {
+      width: 100%; margin-top: 8px; border: none; border-radius: 12px;
+      padding: 11px; font-size: 13px; font-weight: 700; font-family: inherit;
+      background: rgba(27,27,42,.18); color: var(--text-base); cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .test-note-save-btn:active { opacity: .7; }
+    .test-note-saved {
+      text-align: center; font-size: 12px; font-weight: 700;
+      color: #2a7a4a; margin-top: 6px; display: none;
+    }
 
     /* ===== MOOD DIARY ===== */
     .diary-entry {
@@ -1470,7 +1541,7 @@
 
     <!-- Добавить привычку -->
     <div class="card card-purple" style="margin-bottom:10px">
-      <div class="t-xs uppercase muted-purple" style="margin-bottom:10px;letter-spacing:.08em;font-weight:700">Добавить напасть</div>
+      <div class="t-xs uppercase muted-purple" style="margin-bottom:10px;letter-spacing:.08em;font-weight:700">Добавить аномалию</div>
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <input id="habit-input" class="habit-text-input" placeholder="Своё название…" maxlength="32"
                onkeydown="if(event.key==='Enter')addHabitFromInput()">
@@ -1499,7 +1570,7 @@
     <div id="habit-empty" class="card card-dark" style="text-align:center;padding:32px 20px;display:none">
       <div style="font-size:36px;margin-bottom:12px">📋</div>
       <div class="t-sm" style="color:rgba(237,232,255,.65);line-height:1.6">
-        Добавьте свою первую напасть —<br>лаборатория возьмёт её на учёт.
+        Добавьте свою первую аномалию —<br>лаборатория возьмёт её на учёт.
       </div>
     </div>
 
@@ -1697,25 +1768,46 @@
         <div class="test-entry-top">
           <div>
             <div class="t-xs uppercase muted-purple" style="margin-bottom:4px">Тест 1</div>
-            <div class="t-md">Уровень энергии</div>
+            <div class="t-md">Внутренняя энергия</div>
           </div>
           <div id="test-energy-badge"></div>
         </div>
-        <div class="t-sm muted-purple" style="line-height:1.5">Сонливость, интерес, концентрация, прокрастинация</div>
-        <div class="t-xs muted-purple" style="margin-top:8px">10 вопросов · шкала 0–3</div>
+        <div class="t-sm muted-purple" style="line-height:1.5">Бодрость, интерес к делам, силы к вечеру</div>
+        <div class="t-xs muted-purple" style="margin-top:8px">4 вопроса · шкала 0–5</div>
       </button>
 
       <button type="button" id="test-entry-mood_bg" class="test-entry card-dark card" style="width:100%;text-align:left;border:none;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">
         <div class="test-entry-top">
           <div>
             <div class="t-xs uppercase" style="color:rgba(237,232,255,.65);margin-bottom:4px">Тест 2</div>
-            <div class="t-md" style="color:var(--text-on-dark)">Внутренний фон</div>
+            <div class="t-md" style="color:var(--text-on-dark)">Настроение</div>
           </div>
           <div id="test-mood_bg-badge"></div>
         </div>
-        <div class="t-sm" style="color:rgba(237,232,255,.8);line-height:1.5">Напряжение, раздражительность, тревожные мысли</div>
-        <div class="t-xs" style="color:rgba(237,232,255,.65);margin-top:8px">10 вопросов · шкала 0–3</div>
+        <div class="t-sm" style="color:rgba(237,232,255,.8);line-height:1.5">Позитивный фон, раздражение, итог дня</div>
+        <div class="t-xs" style="color:rgba(237,232,255,.65);margin-top:8px">5 утверждений · обратные вопросы учтены</div>
       </button>
+
+      <button type="button" id="test-entry-work" class="test-entry card-purple card" style="width:100%;text-align:left;border:none;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+        <div class="test-entry-top">
+          <div>
+            <div class="t-xs uppercase muted-purple" style="margin-bottom:4px">Тест 3</div>
+            <div class="t-md">Трудоспособность</div>
+          </div>
+          <div id="test-work-badge"></div>
+        </div>
+        <div class="t-sm muted-purple" style="line-height:1.5">Включение, концентрация, выполненные дела, качество</div>
+        <div class="t-xs muted-purple" style="margin-top:8px">4 вопроса · 3 варианта ответа</div>
+      </button>
+
+      <!-- Итоговые выводы — появляются когда все 3 теста пройдены сегодня -->
+      <div id="tests-summary-block" style="display:none">
+        <div class="card card-dark" style="margin-top:4px;padding:20px 20px 18px;">
+          <div class="t-xs uppercase" style="color:var(--amber);letter-spacing:.08em;font-weight:700;margin-bottom:10px">🔬 Делаем выводы</div>
+          <div id="tests-summary-text" style="color:rgba(237,232,255,.9);font-size:14px;line-height:1.65"></div>
+        </div>
+      </div>
+
     </div>
 
     <!-- Quiz view (скрыт пока не запущен) -->
@@ -1828,7 +1920,7 @@
       </div>
 
       <div class="card card-dark" style="margin-bottom:10px">
-        <div class="astro-block-label">Напасть дня</div>
+        <div class="astro-block-label">Аномалия дня</div>
         <div class="astro-napast" id="astro-napast">…</div>
         <div class="astro-block-label" style="margin-top:4px">Рекомендация</div>
         <div class="astro-rec" id="astro-rec">…</div>
@@ -1906,12 +1998,16 @@
     <div class="stats-block card-dark" id="stats-tests-block">
       <div class="stats-block-title" style="color:rgba(237,232,255,.65)">📈 Динамика тестов</div>
       <div style="margin-bottom:8px">
-        <div class="t-xs" style="color:rgba(237,232,255,.55);margin-bottom:6px">Энергия</div>
+        <div class="t-xs" style="color:rgba(237,232,255,.55);margin-bottom:6px">Внутренняя энергия</div>
         <div class="test-trend" id="stats-trend-energy"></div>
       </div>
-      <div>
-        <div class="t-xs" style="color:rgba(237,232,255,.55);margin-bottom:6px">Внутренний фон</div>
+      <div style="margin-bottom:8px">
+        <div class="t-xs" style="color:rgba(237,232,255,.55);margin-bottom:6px">Настроение</div>
         <div class="test-trend" id="stats-trend-mood_bg"></div>
+      </div>
+      <div>
+        <div class="t-xs" style="color:rgba(237,232,255,.55);margin-bottom:6px">Трудоспособность</div>
+        <div class="test-trend" id="stats-trend-work"></div>
       </div>
     </div>
 
@@ -2113,8 +2209,8 @@
   =================================================== */
   const sleepLabels = {
     0:   'не указано',
-    4:   'мало — напасть «недосып»',
-    4.5: 'мало — напасть «недосып»',
+    4:   'мало — аномалия «недосып»',
+    4.5: 'мало — аномалия «недосып»',
     5:   'чуть меньше нормы',
     5.5: 'почти норма',
     6:   'почти норма',
@@ -2283,8 +2379,10 @@
     // Тесты — вешаем обработчики здесь, гарантированно после рендера DOM
     const btnEnergy = document.getElementById('test-entry-energy');
     const btnMoodBg = document.getElementById('test-entry-mood_bg');
+    const btnWork   = document.getElementById('test-entry-work');
     if (btnEnergy) btnEnergy.addEventListener('click', function() { startTest('energy'); });
     if (btnMoodBg) btnMoodBg.addEventListener('click', function() { startTest('mood_bg'); });
+    if (btnWork)   btnWork.addEventListener('click',   function() { startTest('work'); });
 
     // Астро — в try чтобы не ломало остальное
     try { initAstro(); } catch(e) { console.error('initAstro', e); }
@@ -2304,11 +2402,11 @@
   const MOOD_DIARY_KEY     = 'mood_diary_v1';
 
   const HABIT_CLEAN = [
-    'День без напасти — диагноз в плюс. Лаборатория фиксирует.',
+    'День без аномалий — диагноз в плюс. Лаборатория фиксирует.',
     'Чистый день занесён в протокол. Серия растёт.',
     'Контрольный образец: отрицательный. Отлично.',
     'Нейронная дисциплина на высоте.',
-    'Иммунитет к напасти окреп ещё на единицу.',
+    'Устойчивость к аномалиям выросла ещё на единицу.',
   ];
   const HABIT_BROKEN = [
     'Повторный приём. Это тоже терапия — сброс счётчика, не диагноза.',
@@ -2482,7 +2580,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M20 6L9 17l-5-5" stroke="#6EE7A0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            День без напасти — диагноз в плюс
+            День без аномалий — диагноз в плюс
           </div>
           <button class="habit-mark-btn restart" style="font-size:11px;padding:7px 12px;opacity:0.5;margin-top:4px" onclick="confirmMarkBroken(${h.id})">Всё же сорвался…</button>`;
       } else if (brokenToday) {
@@ -3356,7 +3454,7 @@
       habits.length ? '' : 'none';
 
     // --- Динамика тестов ---
-    ['energy','mood_bg'].forEach(tid => {
+    ['energy','mood_bg','work'].forEach(tid => {
       const el = document.getElementById('stats-trend-' + tid);
       if (!el) return;
       // берём до 14 последних дней с результатами
@@ -3401,57 +3499,98 @@
   const TESTS_KEY = 'tests_v1';
 
   const TESTS_DATA = {
+    // Тест 1 — Внутренняя энергия
+    // Вопросы со слайдером 0–3, но вычисляется как сумма * (5/3) → диапазон 0–20
     energy: {
-      title: 'Уровень энергии',
+      title: 'Внутренняя энергия',
+      instruction: 'Выберите вариант, который ближе всего к вашему состоянию.',
+      qType: 'slider', // НЕТ/ПОЧТИ НЕТ/ПОЧТИ ДА/ДА
       questions: [
-        { theme: 'Сонливость',    text: 'Насколько трудно было проснуться сегодня?' },
-        { theme: 'Сонливость',    text: 'Вы чувствовали желание поспать в течение дня?' },
-        { theme: 'Сонливость',    text: 'Тело ощущалось тяжёлым или вялым?' },
-        { theme: 'Интерес',       text: 'Вам было сложно найти интерес к делам?' },
-        { theme: 'Интерес',       text: 'Привычные занятия казались скучными или бессмысленными?' },
-        { theme: 'Интерес',       text: 'Вы избегали общения или активности без видимой причины?' },
-        { theme: 'Концентрация',  text: 'Мысли разбегались, сложно было сосредоточиться?' },
-        { theme: 'Концентрация',  text: 'Вы несколько раз перечитывали одно и то же или переспрашивали?' },
-        { theme: 'Прокрастинация',text: 'Откладывали начало задач, зная, что надо сделать?' },
-        { theme: 'Прокрастинация',text: 'Завершённых дел было меньше, чем обычно?' },
+        { theme: 'Пробуждение',  text: 'Утром после пробуждения вы чувствовали себя бодро?' },
+        { theme: 'Мотивация',    text: 'Когда вы вспоминали о делах на день, первая реакция была нейтральной — «надо, сделаю»?' },
+        { theme: 'Силы днём',    text: 'К середине дня у вас оставались силы ещё на несколько дел?' },
+        { theme: 'Силы вечером', text: 'После работы или учёбы вечером вы могли заниматься своими делами и хобби?' },
       ],
       zones: {
-        green:  { max: 10, label: 'Зелёная зона', title: 'Энергия в норме',
-          text: 'Лаборатория фиксирует: фоновый уровень в порядке. Незначительные помехи — не более обычного.',
-          tips: ['🌿 Поддерживайте режим сна — это фундамент, на котором держится остальное.', '🎯 Выберите одну важную задачу на сегодня и завершите её.'] },
-        yellow: { max: 20, label: 'Жёлтая зона', title: 'Есть признаки усталости',
-          text: 'Система работает, но с нагрузкой. Некоторые ресурсы подходят к границе — стоит обратить внимание.',
-          tips: ['😴 Добавьте 30 минут к ночному сну сегодня или устройте тихий час.', '📵 Уберите экраны за час до сна — это один из самых быстрых способов восстановиться.'] },
-        red:    { max: 30, label: 'Красная зона', title: 'Выраженное истощение',
-          text: 'Лаборатория фиксирует: резервы существенно снижены. Это сигнал, а не приговор — системы восстанавливаются.',
-          tips: ['🛑 Уберите из сегодняшнего дня всё необязательное. Одно дело — максимум.', '🚶 Короткая прогулка на воздухе без телефона работает лучше кофе.'] },
+        green:  { max: 20, label: 'Высокий уровень', title: 'Энергия на высоте',
+          text: 'Лаборатория фиксирует: резервы в полном порядке. Испытуемый функционирует в оптимальном режиме.',
+          tips: ['🌿 Поддерживайте режим — сон, движение, вода. Именно это держит систему стабильной.', '🎯 День с высокой энергией — хорошее время для важных дел. Используйте.'] },
+        yellow: { max: 15, label: 'Средний уровень', title: 'Ресурса хватает на основное',
+          text: 'Системы работают, но без запаса. Лаборатория рекомендует не форсировать — поддержать, не расходовать.',
+          tips: ['😴 Добавьте 20–30 минут к ночному сну — это самый дешёвый способ пополнить ресурс.', '🚶 Короткая прогулка в середине дня помогает перезарядиться лучше кофе.'] },
+        red:    { max: 10, label: 'Низкий уровень', title: 'Организму нужен отдых',
+          text: 'Лаборатория фиксирует: резервы существенно снижены. Это сигнал, не приговор — системы восстанавливаются при должном обращении.',
+          tips: ['🛑 Уберите из сегодняшнего дня всё необязательное. Одно дело — максимум.', '🤍 Снизьте нагрузку и позаботьтесь о себе. Это не слабость — это техника безопасности.'] },
+      },
+      scoreFormula: answers => Math.round(answers.reduce((s,v)=>s+(v||0),0) * (5/3)),
+    },
+
+    // Тест 2 — Настроение
+    // 5 утверждений: 2 обычных (вес ×2), 2 обратных (вес ×1 инвертированный), 1 обычный (вес ×2)
+    mood_bg: {
+      title: 'Настроение',
+      instruction: 'Отметьте утверждения, которые соответствуют вашему состоянию за день.',
+      qType: 'slider',
+      questions: [
+        { theme: 'Утро',         text: 'Я просыпаюсь с ощущением, что день может быть хорошим.',   weight: 2, reverse: false },
+        { theme: 'Устойчивость', text: 'Мелкие неприятности легко меняют моё настроение.',          weight: 1, reverse: true  },
+        { theme: 'Интерес',      text: 'Мне интересно то, что я делаю, и общение с людьми.',        weight: 2, reverse: false },
+        { theme: 'Раздражение',  text: 'Я чаще раздражаюсь или огорчаюсь, чем обычно.',            weight: 1, reverse: true  },
+        { theme: 'Итог дня',     text: 'Вечером я доволен(а) прожитым днём.',                       weight: 2, reverse: false },
+      ],
+      // 0=отлично..15=плохо (5 вопросов × 0..3)
+      zones: {
+        green:  { max: 5,  label: 'Позитивный фон', title: 'Настроение стабильное',
+          text: 'Лаборатория фиксирует: эмоциональный фон устойчив. Испытуемый в хорошем контакте с собой и окружением.',
+          tips: ['🌟 Запишите одно хорошее событие дня — это укрепляет позитивный фон.', '🤝 Поделитесь хорошим настроением — оно заразительно в лучшем смысле слова.'] },
+        yellow: { max: 10, label: 'Умеренный фон', title: 'Есть перепады',
+          text: 'Настроение ровное, но с колебаниями. Не критично — Профессор наблюдает и не беспокоится.',
+          tips: ['🌬️ Три глубоких вдоха в момент раздражения — это физиология, не магия.', '📵 Снизьте поток плохих новостей сегодня. Информационная диета работает.'] },
+        red:    { max: 15, label: 'Сниженный фон', title: 'Фон ниже нормы',
+          text: 'Лаборатория фиксирует: эмоциональный фон снижен. Если держится дольше двух недель — стоит уделить внимание: сон, отдых, общение, при необходимости — специалист.',
+          tips: ['🤝 Поговорите с кем-то, кому доверяете. Не решать — просто выговориться.', '🛁 Дайте телу сигнал безопасности: тёплый душ, прогулка, любое физическое успокоение.'] },
+      },
+      // Каждый вопрос даёт 0..3 балла «плохости»:
+      // прямые вопросы (хорошие): НЕТ=3 плохо, ДА=0 плохо  → (3 - v)
+      // обратные вопросы (плохие): НЕТ=0 плохо, ДА=3 плохо → v
+      // итого диапазон 0..9: 0=отлично, 9=плохо
+      scoreFormula: answers => {
+        const q = TESTS_DATA.mood_bg.questions;
+        return answers.reduce((s, v, i) => {
+          if (v === null) return s;
+          return s + (q[i].reverse ? v : (3 - v));
+        }, 0);
       },
     },
-    mood_bg: {
-      title: 'Внутренний фон',
+
+    // Тест 3 — Трудоспособность
+    // 4 вопроса с 3 вариантами (А=3, Б=2, В=1), итог 4–12
+    work: {
+      title: 'Трудоспособность',
+      instruction: 'Оцените, как вы работали или учились сегодня.',
+      qType: 'choice', // 3 варианта А/Б/В
       questions: [
-        { theme: 'Напряжение',       text: 'Тело было зажато — плечи, челюсть, дыхание?' },
-        { theme: 'Напряжение',       text: 'Ощущалось внутреннее «сжатие» без конкретной причины?' },
-        { theme: 'Напряжение',       text: 'Трудно было расслабиться даже в спокойной обстановке?' },
-        { theme: 'Раздражительность',text: 'Мелкие вещи выводили из себя сильнее обычного?' },
-        { theme: 'Раздражительность',text: 'Вы срывались или хотели сорваться на других?' },
-        { theme: 'Раздражительность',text: 'Слова других воспринимались острее, чем обычно?' },
-        { theme: 'Тревога',          text: 'Мысли о будущем вызывали беспокойство?' },
-        { theme: 'Тревога',          text: 'Трудно было остановить поток тревожных мыслей?' },
-        { theme: 'Тревога',          text: 'Ловили себя на сценариях «а вдруг» или «что если»?' },
-        { theme: 'Тревога',          text: 'Телесные симптомы тревоги — сердцебиение, комок в горле?' },
+        { theme: 'Включение', text: 'Сколько времени ушло, чтобы «включиться» в работу?',
+          options: ['До 10 минут', 'От 10 до 30 минут', 'Час и больше — либо так и не включился(лась)'] },
+        { theme: 'Концентрация', text: 'Как часто приходилось возвращаться к задаче из-за отвлечений или ошибок?',
+          options: ['Редко', 'Иногда', 'Постоянно'] },
+        { theme: 'Выполнение', text: 'Сколько запланированных дел удалось закрыть?',
+          options: ['Большинство или все', 'Около половины', 'Меньше трети'] },
+        { theme: 'Качество', text: 'Как вы оцениваете качество своей работы сегодня?',
+          options: ['Обычно — без потери качества', 'Выполнено, но с ошибками или дольше обычного', 'Заметно хуже обычного'] },
       ],
       zones: {
-        green:  { max: 10, label: 'Зелёная зона', title: 'Фон спокойный',
-          text: 'Уровень фонового напряжения в норме. Лаборатория фиксирует: внутренние системы работают без перегрузки.',
-          tips: ['🧘 Сохраните то, что делаете — режим, привычки, покой.', '📓 Если хочется — запишите, что сегодня шло хорошо. Это работает как якорь.'] },
-        yellow: { max: 20, label: 'Жёлтая зона', title: 'Повышенный фон',
-          text: 'Напряжение или тревога присутствуют и заметны. Не критично, но система сигнализирует: нужна разгрузка.',
-          tips: ['🌬️ Попробуйте технику 4-7-8: вдох 4 сек, задержка 7, выдох 8. Три цикла.', '📵 Снизьте поток входящей информации — меньше новостей и соцсетей сегодня.'] },
-        red:    { max: 30, label: 'Красная зона', title: 'Высокое напряжение',
-          text: 'Лаборатория фиксирует: фоновый уровень тревоги или раздражения значительно выше нормы. Это требует внимания.',
-          tips: ['🤝 Поговорите с кем-то, кому доверяете — не решать, просто выговориться.', '🛁 Дайте телу сигнал безопасности: тёплый душ, прогулка, любое физическое успокоение.'] },
+        green:  { max: 12, label: 'Высокая', title: 'Высокая работоспособность',
+          text: 'Лаборатория фиксирует: когнитивные функции работают в штатном режиме. Отличный день для сложных задач.',
+          tips: ['🎯 Запишите, что помогло сегодня работать продуктивно — и повторите завтра.', '⚡ Пока ресурс высокий — хорошее время закрыть задачу, которую давно откладывали.'] },
+        yellow: { max: 9, label: 'Нормальная', title: 'Нормальная работоспособность',
+          text: 'Обычная дневная динамика. Всё идёт своим чередом — Профессор доволен показаниями приборов.',
+          tips: ['⏱️ Попробуйте технику помидора: 25 минут работы, 5 минут отдыха.', '🧹 Если задача не идёт — переключитесь на более простую. Мозг разгонится сам.'] },
+        red:    { max: 6, label: 'Снижена', title: 'Работоспособность снижена',
+          text: 'Лаборатория фиксирует: продуктивность ниже нормы. Разовый спад — это нормально. Повторяющийся — сигнал перегрузки.',
+          tips: ['🛑 Сделайте перерыв прямо сейчас. Пять минут без экрана.', '🌙 Проверьте режим: сон, питание, физическая нагрузка — три кита трудоспособности.'] },
       },
+      scoreFormula: answers => answers.reduce((s, v) => s + (v !== null ? (3 - v) : 0), 0),
     },
   };
 
@@ -3479,9 +3618,9 @@
   }
 
   function renderTestsBadges() {
-    const data = loadTestsData();
+    const data  = loadTestsData();
     const today = todayKeyShort();
-    ['energy','mood_bg'].forEach(id => {
+    ['energy','mood_bg','work'].forEach(id => {
       const el = document.getElementById('test-' + id + '-badge');
       if (!el) return;
       const rec = data[id];
@@ -3491,29 +3630,125 @@
         el.innerHTML = `<span class="t-xs" style="color:rgba(27,27,42,.6);font-weight:600">не пройден</span>`;
       }
     });
+    renderTestsSummary(data, today);
+  }
+
+  function renderTestsSummary(data, today) {
+    const block = document.getElementById('tests-summary-block');
+    if (!block) return;
+    const e = data['energy'],  m = data['mood_bg'], w = data['work'];
+    if (!e || !m || !w || e.date !== today || m.date !== today || w.date !== today) {
+      block.style.display = 'none';
+      return;
+    }
+    block.style.display = '';
+
+    const zLabel = { green: '🟢', yellow: '🟡', red: '🔴' };
+    const lines = [];
+
+    // Общая картина
+    const allGreen  = [e,m,w].every(r => r.zone === 'green');
+    const allRed    = [e,m,w].every(r => r.zone === 'red');
+    const redCount  = [e,m,w].filter(r => r.zone === 'red').length;
+    const greenCount= [e,m,w].filter(r => r.zone === 'green').length;
+
+    if (allGreen) {
+      lines.push('Лаборатория довольна. Все три показателя в зелёной зоне — редкое сочетание, которое стоит отметить.');
+    } else if (allRed) {
+      lines.push('Три красных зоны подряд — это не катастрофа, но весомый сигнал. Профессор настаивает: организм просит передышки.');
+    } else if (redCount === 2) {
+      lines.push('Два из трёх показателей в красной зоне. Лаборатория рекомендует снизить нагрузку и не геройствовать сегодня.');
+    } else if (greenCount === 2) {
+      lines.push('Два из трёх в зелёной зоне — хороший результат. Один показатель требует внимания, но система в целом стабильна.');
+    } else {
+      lines.push('Смешанная картина. Лаборатория анализирует детали.');
+    }
+
+    // Комментарий по каждому
+    lines.push('');
+    lines.push(`${zLabel[e.zone]} <b>Энергия:</b> ${TESTS_DATA.energy.zones[e.zone].title}`);
+    lines.push(`${zLabel[m.zone]} <b>Настроение:</b> ${TESTS_DATA.mood_bg.zones[m.zone].title}`);
+    lines.push(`${zLabel[w.zone]} <b>Трудоспособность:</b> ${TESTS_DATA.work.zones[w.zone].title}`);
+
+    // Персональный совет
+    lines.push('');
+    if (e.zone === 'red' && w.zone === 'red') {
+      lines.push('💡 Энергия и трудоспособность оба низкие — первым делом разберитесь со сном. Всё остальное вторично.');
+    } else if (m.zone === 'red' && e.zone !== 'red') {
+      lines.push('💡 Настроение снижено, но силы есть. Хороший момент сделать что-то приятное для себя — не ради продуктивности, а просто так.');
+    } else if (w.zone === 'green' && e.zone !== 'green') {
+      lines.push('💡 Работаете продуктивно даже при сниженной энергии — это говорит о хорошей самоорганизации. Но не злоупотребляйте резервом.');
+    } else if (allGreen) {
+      lines.push('💡 Запишите, что сделали сегодня правильно. Это поможет повторить завтра.');
+    }
+
+    // заметки за сегодня
+    try {
+      const notes = JSON.parse(localStorage.getItem('test_notes_v1') || '{}');
+      const notesList = [
+        { id: 'energy',  label: 'Энергия' },
+        { id: 'mood_bg', label: 'Настроение' },
+        { id: 'work',    label: 'Трудоспособность' },
+      ].filter(n => notes[n.id] && notes[n.id][today] && notes[n.id][today].trim());
+      if (notesList.length) {
+        lines.push('');
+        lines.push('<span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;opacity:.6">📝 Ваши заметки</span>');
+        notesList.forEach(n => {
+          const txt = notes[n.id][today].replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          lines.push(`<span style="opacity:.7;font-size:12px">${n.label}:</span> ${txt}`);
+        });
+      }
+    } catch {}
+
+    document.getElementById('tests-summary-text').innerHTML = lines.join('<br>');
   }
 
   function startTest(testId) {
-    _quiz = { testId, answers: Array(10).fill(null) };
     const def = TESTS_DATA[testId];
+    _quiz = { testId, answers: Array(def.questions.length).fill(null) };
 
     document.getElementById('quiz-title-label').textContent = def.title;
     updateQuizProgress();
 
-    // Строим все 10 вопросов сразу — скроллим
     const container = document.getElementById('quiz-questions');
-    container.innerHTML = def.questions.map((q, i) => `
-      <div class="quiz-q" id="qq-${i}">
-        <div class="quiz-q-num">Вопрос ${i+1} из 10</div>
-        <div class="quiz-q-theme">${q.theme}</div>
-        <div class="quiz-q-text">${q.text}</div>
-        <div class="quiz-scale">
-          ${[0,1,2,3].map(v => `
-            <button class="quiz-scale-btn" data-q="${i}" data-v="${v}" onclick="answerQ(${i},${v})">
-              ${v}<br><span style="font-size:9px;opacity:.7">${['нет','редко','часто','всегда'][v]}</span>
-            </button>`).join('')}
-        </div>
-      </div>`).join('');
+
+    if (def.qType === 'choice') {
+      container.innerHTML = def.questions.map((q, i) => `
+        <div class="quiz-q" id="qq-${i}">
+          <div class="quiz-q-num">Вопрос ${i+1} из ${def.questions.length}</div>
+          <div class="quiz-q-theme">${q.theme}</div>
+          <div class="quiz-q-text">${q.text}</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+            ${q.options.map((opt, v) => `
+              <button class="quiz-choice-btn" id="choice-${i}-${v}" data-q="${i}" data-v="${v}"
+                onclick="answerQ(${i}, ${v})"
+                style="text-align:left;padding:12px 16px;border-radius:12px;border:2px solid rgba(237,232,255,.15);background:rgba(237,232,255,.07);color:var(--text-on-dark);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent;">
+                <span style="color:var(--amber);margin-right:8px;font-weight:800">${['А','Б','В'][v]})</span>${opt}
+              </button>`).join('')}
+          </div>
+        </div>`).join('');
+    } else {
+      container.innerHTML = def.questions.map((q, i) => `
+        <div class="quiz-q" id="qq-${i}">
+          <div class="quiz-q-num">Вопрос ${i+1} из ${def.questions.length}</div>
+          <div class="quiz-q-theme">${q.theme}</div>
+          <div class="quiz-q-text">${q.text}</div>
+          <div class="quiz-scale">
+            <div class="quiz-scale-labels">
+              <span style="left:calc(25% + 7.5px)">НЕТ</span>
+              <span style="left:50%">ПОЧТИ НЕТ</span>
+              <span style="left:calc(75% - 7.5px)">ПОЧТИ ДА</span>
+              <span style="left:calc(100% - 15px)">ДА</span>
+            </div>
+            <input class="quiz-slider" type="range" min="-1" max="3" step="1"
+              value="-1" data-q="${i}" id="slider-${i}"
+              style="background:rgba(237,232,255,.18)"
+              oninput="answerQ(${i}, parseInt(this.value))"
+              onchange="answerQ(${i}, parseInt(this.value))">
+            <div class="quiz-slider-val" id="sliderval-${i}" style="opacity:.45">← сдвиньте вправо</div>
+          </div>
+        </div>`).join('');
+    }
 
     document.getElementById('quiz-submit').disabled = true;
     showTestView('quiz');
@@ -3521,26 +3756,54 @@
 
   function answerQ(qIdx, val) {
     _quiz.answers[qIdx] = val;
-    // обновляем кнопки
-    document.querySelectorAll(`.quiz-scale-btn[data-q="${qIdx}"]`).forEach(b => {
-      b.classList.toggle('active', parseInt(b.dataset.v) === val);
-    });
+    const def = TESTS_DATA[_quiz.testId];
+
+    if (def.qType === 'choice') {
+      const q = def.questions[qIdx];
+      q.options.forEach((_, v) => {
+        const btn = document.getElementById(`choice-${qIdx}-${v}`);
+        if (!btn) return;
+        btn.style.background  = v === val ? 'var(--amber)'           : 'rgba(237,232,255,.07)';
+        btn.style.color       = v === val ? 'var(--text-base)'       : 'var(--text-on-dark)';
+        btn.style.borderColor = v === val ? 'var(--amber)'           : 'rgba(237,232,255,.15)';
+      });
+    } else {
+      const labels = ['НЕТ', 'ПОЧТИ НЕТ', 'ПОЧТИ ДА', 'ДА'];
+      const valEl  = document.getElementById(`sliderval-${qIdx}`);
+      const slider = document.getElementById(`slider-${qIdx}`);
+      if (val === -1) {
+        // нейтральная зона — сброс
+        _quiz.answers[qIdx] = null;
+        if (valEl) { valEl.textContent = '← сдвиньте вправо'; valEl.style.opacity = '.45'; }
+        if (slider) slider.style.background = 'rgba(237,232,255,.18)';
+      } else {
+        _quiz.answers[qIdx] = val;
+        if (valEl) { valEl.textContent = labels[val]; valEl.style.opacity = '1'; }
+        if (slider) {
+          const pct = ((val + 1) / 4) * 100;
+          slider.style.background =
+            `linear-gradient(to right, var(--amber) ${pct}%, rgba(237,232,255,.18) ${pct}%)`;
+        }
+      }
+    }
+
     updateQuizProgress();
-    // разблокируем кнопку если все отвечены
     document.getElementById('quiz-submit').disabled =
       _quiz.answers.some(a => a === null);
   }
 
   function updateQuizProgress() {
+    const def      = TESTS_DATA[_quiz.testId];
+    const total    = def ? def.questions.length : 10;
     const answered = _quiz.answers.filter(a => a !== null).length;
     document.getElementById('quiz-progress-label').textContent =
-      answered === 10 ? 'Все вопросы отвечены' : `Отвечено ${answered} из 10`;
+      answered === total ? 'Все вопросы отвечены' : `Отвечено ${answered} из ${total}`;
   }
 
   function submitTest() {
     playSfx('test');
     const def   = TESTS_DATA[_quiz.testId];
-    const score = _quiz.answers.reduce((s, v) => s + (v || 0), 0);
+    const score = def.scoreFormula(_quiz.answers);
     const zone  = getZone(score, def.zones);
 
     // Сохраняем
@@ -3561,6 +3824,14 @@
     const txtCol  = zText[zone.key];
 
     document.getElementById('result-title-label').textContent = def.title;
+    // загружаем ранее сохранённую заметку за сегодня
+    const savedNote = (() => {
+      try {
+        const notes = JSON.parse(localStorage.getItem('test_notes_v1') || '{}');
+        return (notes[_quiz.testId] && notes[_quiz.testId][todayKeyShort()]) || '';
+      } catch { return ''; }
+    })();
+
     document.getElementById('result-card').innerHTML = `
       <div class="zone-result-card" style="background:${bgCol};color:${txtCol}">
         <div class="zone-result-label">${zoneBadgeHTML(zone.key, zone.label)}</div>
@@ -3572,10 +3843,32 @@
             <span>${t.slice(2).trim()}</span>
           </div>`).join('')}
         </div>
+        <div class="test-note-wrap">
+          <div class="test-note-label">📝 Заметка к результату</div>
+          <textarea class="test-note-input" id="test-note-textarea"
+            placeholder="Что помогло? Что мешало? Любое наблюдение..."
+            rows="3">${savedNote}</textarea>
+          <button class="test-note-save-btn" onclick="saveTestNote()">Сохранить заметку</button>
+          <div class="test-note-saved" id="test-note-saved">✓ Сохранено</div>
+        </div>
         <button class="zone-retake-btn" onclick="startTest('${_quiz.testId}')">Пройти заново</button>
       </div>`;
 
     showTestView('result');
+  }
+
+  function saveTestNote() {
+    const textarea = document.getElementById('test-note-textarea');
+    if (!textarea) return;
+    const text = textarea.value.trim();
+    try {
+      const notes = JSON.parse(localStorage.getItem('test_notes_v1') || '{}');
+      if (!notes[_quiz.testId]) notes[_quiz.testId] = {};
+      notes[_quiz.testId][todayKeyShort()] = text;
+      localStorage.setItem('test_notes_v1', JSON.stringify(notes));
+    } catch { return; }
+    const saved = document.getElementById('test-note-saved');
+    if (saved) { saved.style.display = 'block'; setTimeout(() => { saved.style.display = 'none'; }, 2000); }
   }
 
   function cancelTest()  { showTestView('list'); }
